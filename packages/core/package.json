@@ -1,0 +1,27 @@
+{
+  "name": "@sentinel/core",
+  "version": "0.1.0-alpha.0",
+  "description": "Framework-independent core of Sentinel: verification models, JSON Schemas, provider interfaces, identifier normalization, delegated-authority assessment and evidence records.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./schemas/*": "./schemas/*"
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "zod": "4.6.5"
+  }
+}

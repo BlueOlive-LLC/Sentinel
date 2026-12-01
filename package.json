@@ -1,0 +1,32 @@
+{
+  "name": "sentinel-workspace",
+  "private": true,
+  "type": "module",
+  "description": "Sentinel: an open-source participant verification library for e-invoicing and other business networks.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "schemas": "tsx packages/core/scripts/emit-schemas.ts",
+    "example": "tsx examples/fictional-enrollment.ts",
+    "example:kyc": "tsx examples/kyc-demo.ts",
+    "example:kyc-server": "tsx --env-file-if-exists=.env examples/kyc-server.ts",
+    "example:didit-sandbox": "tsx --env-file-if-exists=.env examples/didit-sandbox-check.ts",
+    "example:didit-sandbox-flow": "tsx --env-file-if-exists=.env examples/didit-sandbox-flow.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.0",
+    "mysql2": "^3.14.1",
+    "tsup": "8.5.0",
+    "tsx": "4.20.3",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

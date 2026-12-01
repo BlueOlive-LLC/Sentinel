@@ -1,0 +1,153 @@
+{
+  "$id": "https://sentinel.example/schemas/0.1.0/consent-record.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/ConsentRecord",
+  "$defs": {
+    "ConsentRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "person",
+                "participant"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "description": "Reference to a person or participant held by the consuming application."
+        },
+        "givenBy": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "person",
+                "organization"
+              ]
+            },
+            "id": {
+              "description": "Consumer's id for the party, when known.",
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "role": {
+              "description": "e.g. 'CEO', 'Managing Member', 'Access Point Provider'.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "name"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "e.g. 'identity_verification', 'network_enrollment'."
+        },
+        "policyRef": {
+          "description": "Version or URI of the text the subject agreed to.",
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "electronic_signature",
+            "checkbox",
+            "written",
+            "recorded_verbal",
+            "other"
+          ]
+        },
+        "givenAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "withdrawnAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "provider_session",
+                  "document",
+                  "registry_record",
+                  "attestation",
+                  "signed_consent",
+                  "email",
+                  "url",
+                  "other"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Opaque id or URI in the consumer's or provider's storage."
+              },
+              "source": {
+                "description": "Where the evidence came from, e.g. 'didit', 'irs-cp575'.",
+                "type": "string"
+              },
+              "sha256": {
+                "description": "Hex SHA-256 of the evidence file, for tamper detection.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "description": {
+                "type": "string"
+              },
+              "capturedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "kind",
+              "ref"
+            ],
+            "description": "Reference to supporting evidence. The evidence itself is not stored by Sentinel."
+          }
+        }
+      },
+      "required": [
+        "id",
+        "subject",
+        "givenBy",
+        "purpose",
+        "method",
+        "givenAt",
+        "evidence"
+      ],
+      "description": "Consent given for a stated purpose, with evidence."
+    }
+  }
+}

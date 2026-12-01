@@ -1,0 +1,29 @@
+{
+  "name": "@sentinel/provider-didit",
+  "version": "0.1.0-alpha.0",
+  "description": "Didit adapter for Sentinel's IKYC interface. Didit is an example provider only and is not affiliated with or endorsed by Sentinel.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./testing": {
+      "import": "./dist/testing/index.js",
+      "require": "./dist/testing/index.cjs",
+      "types": "./dist/testing/index.d.ts"
+    }
+  },
+  "files": ["dist"],
+  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "build": "tsup"
+  },
+  "peerDependencies": {
+    "@sentinel/core": "0.1.0-alpha.0"
+  }
+}

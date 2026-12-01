@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "declaration": true,
+    "baseUrl": ".",
+    "paths": {
+      "@sentinel/core": ["packages/core/src/index.ts"],
+      "@sentinel/provider-didit": ["packages/provider-didit/src/index.ts"],
+      "@sentinel/provider-didit/testing": ["packages/provider-didit/src/testing/index.ts"],
+      "@sentinel/store-mysql": ["packages/store-mysql/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "packages/*/scripts", "examples"]
+}

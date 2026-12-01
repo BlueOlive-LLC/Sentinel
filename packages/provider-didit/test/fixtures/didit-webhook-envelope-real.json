@@ -1,0 +1,18 @@
+{
+  "_note": "Envelope of a REAL Didit sandbox status.updated webhook received 2026-12-01 (decision payload removed). Header names seen: x-signature, x-signature-v2, x-signature-simple, x-timestamp.",
+  "application_id": "851c7406-3d2a-460a-a3bc-9edc019d2ee0",
+  "created_at": 1796120830,
+  "environment": "sandbox",
+  "event_id": "3704b62d-c698-4cfc-a138-bb4bdce60558",
+  "metadata": {
+    "externalReference": "webhook-test-applicant-1"
+  },
+  "sandbox_scenario": null,
+  "session_id": "167b24e2-b3ff-4bbd-b8d9-9523641b037d",
+  "status": "Approved",
+  "timestamp": 1796121077,
+  "vendor_data": "6544c5d1-5c2d-4080-8d9f-458b6718537a",
+  "webhook_type": "status.updated",
+  "workflow_id": "6533b8c5-6605-47fb-8eae-64d65e0466cb",
+  "workflow_version": 1
+}

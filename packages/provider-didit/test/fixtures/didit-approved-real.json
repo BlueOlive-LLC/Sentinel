@@ -1,0 +1,103 @@
+{
+  "_note": "Trimmed from a REAL Didit sandbox decision captured 2026-12-01 (Didit sandbox sample identity, not a real person). Image/video URLs and MRZ removed.",
+  "session_id": "ae8a7b84-3c10-414d-b9e6-1e4f52c83591",
+  "session_kind": "user",
+  "status": "Approved",
+  "decision_trace": {
+    "status": "Approved",
+    "decided_by": "automatic",
+    "decided_at": "2026-12-01T10:02:23.804685Z",
+    "automatic_status": "Approved",
+    "terminal_node_id": "status_approved",
+    "actor": null,
+    "warning_counts": {
+      "error": 0,
+      "warning": 0,
+      "information": 0,
+      "total": 0
+    },
+    "status_warnings": []
+  },
+  "workflow_id": "6533b8c5-6605-47fb-8eae-64d65e0466cb",
+  "features": [
+    "ID_VERIFICATION",
+    "LIVENESS",
+    "FACE_MATCH",
+    "IP_ANALYSIS"
+  ],
+  "vendor_data": "2ad45066-b05c-4104-aff6-1e1ba87fe91a",
+  "metadata": {
+    "externalReference": "sandbox-applicant-1796114523484"
+  },
+  "environment": "sandbox",
+  "created_at": "2026-12-01T08:42:05.500753Z",
+  "id_verifications": [
+    {
+      "status": "Approved",
+      "document_type": "Passport",
+      "document_subtype": "EPASSPORT",
+      "document_number": "YC531181",
+      "personal_number": "12345678901",
+      "front_image_camera_front_face_match_score": null,
+      "back_image_camera_front_face_match_score": null,
+      "date_of_birth": "1990-06-15",
+      "age": 36,
+      "expiration_date": "2035-06-15",
+      "date_of_issue": "2025-06-15",
+      "issuing_state": "BRA",
+      "issuing_state_name": "Brazil",
+      "region": null,
+      "first_name": "Gustavo",
+      "last_name": "Matsumoto",
+      "full_name": "Gustavo Matsumoto",
+      "gender": "M",
+      "address": null,
+      "formatted_address": null,
+      "place_of_birth": "Sao Paulo",
+      "marital_status": "UNKNOWN",
+      "nationality": "BRA",
+      "extra_fields": {
+        "first_surname": "Matsumoto"
+      },
+      "extracted_data": null,
+      "barcodes": [],
+      "parsed_address": null,
+      "extra_files": [],
+      "warnings": [],
+      "node_id": "feature_ocr",
+      "matches": [],
+      "document_selfie_face_matches": null,
+      "verification_method": "document",
+      "assurance": "documentary",
+      "wallet_provider": null,
+      "fallback_from": null,
+      "id_lookup": null,
+      "wallet_verification": null,
+      "document_liveness": null,
+      "address_validation": null
+    }
+  ],
+  "liveness_checks": [
+    {
+      "status": "Approved",
+      "method": "PASSIVE",
+      "score": 99,
+      "age_estimation": null,
+      "matches": [],
+      "warnings": [],
+      "face_quality": null,
+      "face_luminance": null,
+      "node_id": "feature_liveness"
+    }
+  ],
+  "face_matches": [
+    {
+      "status": "Approved",
+      "score": 95,
+      "source_image_session_id": null,
+      "warnings": [],
+      "node_id": "feature_face_match",
+      "face_coverage": null
+    }
+  ]
+}
