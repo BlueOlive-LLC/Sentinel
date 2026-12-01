@@ -2,6 +2,8 @@
   "name": "@sentinel/core",
   "version": "0.1.0-alpha.0",
   "description": "Framework-independent core of Sentinel: verification models, JSON Schemas, provider interfaces, identifier normalization, delegated-authority assessment and evidence records.",
+  "license": "Apache-2.0",
+  "author": "Blue Olive LLC",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

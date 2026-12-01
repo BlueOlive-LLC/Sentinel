@@ -9,12 +9,14 @@ import {
   AuthorityScopes,
   EvidenceRecorder,
   InMemoryEvidenceStore,
+  assessBusinessIdentity,
   assessDelegatedAuthority,
   compareBusinessNames,
   normalizeIdentifier,
   type DelegatedAuthority,
   type IdentityVerificationResult,
 } from '@sentinel/core';
+import { dbnaIdentifierProfile } from '@sentinel/profile-dbnalliance';
 
 const store = new InMemoryEvidenceStore(); // swap for a MySQL or custom IEvidenceStore
 const recorder = new EvidenceRecorder(store);
@@ -22,20 +24,37 @@ const reviewer = { type: 'person' as const, id: 'ops_reviewer_1', displayName: '
 const participant = { type: 'participant' as const, id: 'participant_bluefin' };
 const jordan = { type: 'person' as const, id: 'person_jordan_reyes' };
 
-// 1. Business identifier: normalize and record, keeping the scheme.
-const ein = normalizeIdentifier({ scheme: 'US:EIN', value: '12-3456789' });
+// 1. Business identity: name + identifier against the evidence, under the
+//    DBNAlliance identifier policy profile (Appendix A, v1.2.1). One dated record.
+const businessIdentity = assessBusinessIdentity({
+  participant,
+  claimedName: 'Bluefin Hardware Supply LLC',
+  identifier: { scheme: 'us:ein', value: '12-3456789' },
+  evidence: [
+    {
+      reference: { kind: 'document', ref: 'doc://bluefin/irs-ein-letter.pdf', source: 'consumer-upload' },
+      statedName: 'BLUEFIN HARDWARE SUPPLY, L.L.C.',
+      statedIdentifier: { value: '12-3456789' },
+    },
+  ],
+  reviewer,
+  identifierPolicy: dbnaIdentifierProfile,
+});
+await recorder.record(businessIdentity.record);
+const ein = { identifier: businessIdentity.identifier };
+
+// 2. (Lower-level helpers are still available on their own.)
+const nameMatch = compareBusinessNames('Bluefin Hardware Supply LLC', 'BLUEFIN HARDWARE SUPPLY, L.L.C.');
+const generic = normalizeIdentifier({ scheme: 'US:EIN', value: '12-3456789' });
 await recorder.record({
   kind: 'business_identifier',
   subject: participant,
-  method: 'document_review',
-  evidence: [{ kind: 'document', ref: 'doc://bluefin/irs-ein-letter.pdf', source: 'consumer-upload' }],
-  reviewer,
+  method: 'automated_rule',
+  evidence: [{ kind: 'document', ref: 'doc://bluefin/irs-ein-letter.pdf' }],
+  reviewer: { type: 'system', id: 'sentinel' },
   verifiedAt: new Date().toISOString(),
-  result: { outcome: ein.valid ? 'passed' : 'failed', findings: ein.findings, data: ein.identifier },
+  result: { outcome: generic.valid ? 'passed' : 'failed', findings: generic.findings, data: generic.identifier },
 });
-
-// 2. Business name: compare the claimed name with the evidence document.
-const nameMatch = compareBusinessNames('Bluefin Hardware Supply LLC', 'BLUEFIN HARDWARE SUPPLY, L.L.C.');
 await recorder.record({
   kind: 'business_name',
   subject: participant,
@@ -94,7 +113,8 @@ await recorder.record({
   result: { outcome: assessment.outcome, findings: assessment.findings, data: { authorityId: grant.id, actorId: jordan.id } },
 });
 
-console.log('Identifier:', ein.identifier);
+console.log('Business identity:', businessIdentity.outcome, businessIdentity.findings.map((f) => f.code));
+console.log('Identifier (DBNAlliance representation):', ein.identifier);
 console.log('Name match:', nameMatch);
 console.log('Identity outcome:', identity.outcome);
 console.log('Authority outcome:', assessment.outcome, assessment.findings.map((f) => f.code));

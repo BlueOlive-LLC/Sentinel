@@ -21,7 +21,8 @@
             "delegated_authority",
             "consent",
             "business_identifier",
-            "business_name"
+            "business_name",
+            "business_identity"
           ]
         },
         "subject": {

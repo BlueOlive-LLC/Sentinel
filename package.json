@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "description": "Sentinel: an open-source participant verification library for e-invoicing and other business networks.",
+  "license": "Apache-2.0",
+  "author": "Blue Olive LLC",
   "workspaces": [
     "packages/*"
   ],

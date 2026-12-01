@@ -1,0 +1,18 @@
+{
+  "_note": "Structure copied from a real Didit sandbox status.updated webhook (2026-12-01; decision payload removed). EVERY value is fictional. Header names Didit sent: x-signature, x-signature-v2, x-signature-simple, x-timestamp.",
+  "application_id": "00000000-0000-4000-8000-00000000c001",
+  "created_at": 1893999753,
+  "environment": "sandbox",
+  "event_id": "00000000-0000-4000-8000-00000000e001",
+  "metadata": {
+    "externalReference": "applicant-fictional-0002"
+  },
+  "sandbox_scenario": null,
+  "session_id": "00000000-0000-4000-8000-00000000a002",
+  "status": "Approved",
+  "timestamp": 1894000000,
+  "vendor_data": "ver_fictional_0002",
+  "webhook_type": "status.updated",
+  "workflow_id": "00000000-0000-4000-8000-00000000f001",
+  "workflow_version": 1
+}

@@ -35,11 +35,12 @@ describe('identifier normalization', () => {
     );
   });
 
-  it('preserves unknown schemes instead of guessing', () => {
+  it('supports unknown schemes in generic mode: preserved, not guessed, flagged as unchecked', () => {
     const r = normalizeIdentifier({ scheme: 'XX:LOCAL', value: ' AB-12 ' });
     expect(r.identifier).toEqual({ scheme: 'XX:LOCAL', value: 'AB-12', raw: ' AB-12 ' });
-    expect(r.valid).toBe(false);
-    expect(r.findings[0]?.code).toBe('IDENTIFIER_SCHEME_UNKNOWN');
+    expect(r.valid).toBe(true);
+    expect(r.findings).toEqual([expect.objectContaining({ code: 'IDENTIFIER_SCHEME_UNKNOWN', severity: 'warning' })]);
+    expect(normalizeIdentifier({ scheme: 'XX:LOCAL', value: '  ' }).valid).toBe(false);
   });
 
   it('lets consumers register their own schemes', () => {

@@ -33,16 +33,20 @@ packages/
   core/                 framework-independent; depends only on zod
     src/schemas/        record models (single source for TS types and JSON Schema)
     src/kyc/            IKYC provider interface
-    src/identifiers/    identifier schemes, registry, normalization
-    src/business/       business name comparison
+    src/identifiers/    generic identifier schemes, registry, IdentifierPolicyProfile interface
+    src/business/       business name comparison, assessBusinessIdentity
     src/authority/      delegated authority and consent assessment
     src/evidence/       IEvidenceStore, in-memory store, EvidenceRecorder
+    src/flow/           KYC verification-link flow
     schemas/            published JSON Schema files (generated)
-  provider-didit/       Didit adapter for IKYC (example provider)      [Phase 1]
-  store-mysql/          MySQL IEvidenceStore                            [Phase 1]
+  profile-dbnalliance/  optional DBNAlliance identifier policy profile (Appendix A, v1.2.1)
+  provider-didit/       Didit adapter for IKYC (example provider) + simulator
+  store-mysql/          MySQL/MariaDB IEvidenceStore + IVerificationSessionStore
 examples/               fictional usage examples
-docs/                   architecture and integration guides
+docs/                   architecture, integration, DBNAlliance profile, compliance matrix
 ```
+
+Network-specific rules (such as a network's approved identifier schemes) never go in the core. They are `IdentifierPolicyProfile` implementations in their own packages, applied only when a consumer passes them in.
 
 Each provider and each storage backend is its own package, so consumers install only what they use. The core has no web framework, database driver or provider SDK in it.
 
@@ -66,10 +70,11 @@ Each provider and each storage backend is its own package, so consumers install 
 
 ### 3. Business identity and identifiers
 - `BusinessIdentifier` always keeps the scheme: `{ scheme: 'US:EIN', value: '123456789', raw: '12-3456789' }`.
-- `IdentifierSchemeRegistry` resolves scheme ids and aliases, normalizes, and validates. Unknown schemes are preserved and flagged, never guessed. Consumers can register their own schemes.
-- Built-in schemes: `US:EIN` (format plus IRS prefix check), `GLN` (GS1 check digit), `DUNS` (format).
+- `IdentifierSchemeRegistry` (generic mode) resolves scheme ids and aliases, normalizes, and validates. Unknown schemes stay **supported**: they are preserved (never guessed), not format-checked, and flagged `IDENTIFIER_SCHEME_UNKNOWN`. Consumers can register their own schemes.
+- Built-in generic validators: `US:EIN` (format plus IRS prefix check), `GLN` (GS1 check digit), `DUNS` (format).
+- `IdentifierPolicyProfile` applies a network's rules on top. `@sentinel/profile-dbnalliance` implements the DBNAlliance Policy for Using Identifiers v1.2.1: Appendix A schemes only, case-insensitive scheme ids, alphanumeric-only values and the `scheme::value` form. See [dbnalliance-identifier-policy.md](dbnalliance-identifier-policy.md).
 - `compareBusinessNames` compares a claimed name with the name on an evidence source. It ignores case, punctuation, `&`/`and`, and legal suffixes.
-- The verification method and evidence source are stored on the evidence record.
+- `assessBusinessIdentity` combines name comparison, identifier validation (generic or a policy profile) and evidence availability. It returns findings (`NAME_MISMATCH`, `IDENTIFIER_INVALID`, `IDENTIFIER_MISMATCH`, `EVIDENCE_MISSING`, …) and a dated `business_identity` record.
 
 ### 4. Verification evidence and audit
 - Every check can be stored as a `VerificationRecord` with: kind, subject, method, provider, evidence references, reviewer, verification date, result (outcome, findings, data) and recording time.

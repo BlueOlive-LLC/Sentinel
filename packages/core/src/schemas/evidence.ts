@@ -7,6 +7,8 @@ export const VerificationKind = z.enum([
   'consent',
   'business_identifier',
   'business_name',
+  /** Combined name + identifier + evidence review (assessBusinessIdentity). */
+  'business_identity',
 ]);
 export type VerificationKind = z.infer<typeof VerificationKind>;
 

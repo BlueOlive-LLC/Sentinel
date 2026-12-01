@@ -29,18 +29,30 @@ export class IdentifierSchemeRegistry {
   }
 
   /**
-   * Normalize and validate an identifier. The scheme is always preserved:
-   * unknown schemes are kept as given and reported, never guessed.
+   * Normalize and validate an identifier. The scheme is always preserved.
+   *
+   * Generic mode: an unregistered scheme is still supported. It is kept as
+   * given (never guessed), its value is only trimmed, its format is not
+   * checked, and an IDENTIFIER_SCHEME_UNKNOWN warning says so. Network rules
+   * such as "scheme must be on an approved list" belong in an
+   * IdentifierPolicyProfile, not here.
    */
   normalize(input: { scheme: string; value: string }): IdentifierValidationResult {
     const scheme = this.resolve(input.scheme);
     if (!scheme) {
+      const value = input.value.trim();
+      const findings: Finding[] = [
+        {
+          code: 'IDENTIFIER_SCHEME_UNKNOWN',
+          severity: 'warning',
+          message: `Identifier scheme '${input.scheme.trim()}' has no registered validator; its format was not checked.`,
+        },
+      ];
+      if (!value) findings.push({ code: 'IDENTIFIER_FORMAT_INVALID', severity: 'critical', message: 'Identifier value is empty.' });
       return {
-        identifier: { scheme: input.scheme.trim(), value: input.value.trim(), raw: input.value },
-        valid: false,
-        findings: [
-          { code: 'IDENTIFIER_SCHEME_UNKNOWN', severity: 'warning', message: `Identifier scheme '${input.scheme}' is not registered.` },
-        ],
+        identifier: { scheme: input.scheme.trim(), value, raw: input.value },
+        valid: value.length > 0,
+        findings,
       };
     }
 

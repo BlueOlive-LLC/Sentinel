@@ -19,7 +19,8 @@
       "@sentinel/core": ["packages/core/src/index.ts"],
       "@sentinel/provider-didit": ["packages/provider-didit/src/index.ts"],
       "@sentinel/provider-didit/testing": ["packages/provider-didit/src/testing/index.ts"],
-      "@sentinel/store-mysql": ["packages/store-mysql/src/index.ts"]
+      "@sentinel/store-mysql": ["packages/store-mysql/src/index.ts"],
+      "@sentinel/profile-dbnalliance": ["packages/profile-dbnalliance/src/index.ts"]
     }
   },
   "include": ["packages/*/src", "packages/*/test", "packages/*/scripts", "examples"]

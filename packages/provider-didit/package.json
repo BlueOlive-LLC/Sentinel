@@ -2,6 +2,8 @@
   "name": "@sentinel/provider-didit",
   "version": "0.1.0-alpha.0",
   "description": "Didit adapter for Sentinel's IKYC interface. Didit is an example provider only and is not affiliated with or endorsed by Sentinel.",
+  "license": "Apache-2.0",
+  "author": "Blue Olive LLC",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -18,8 +20,12 @@
       "types": "./dist/testing/index.d.ts"
     }
   },
-  "files": ["dist"],
-  "engines": { "node": ">=20.0.0" },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "build": "tsup"
   },

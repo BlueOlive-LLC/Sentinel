@@ -143,24 +143,25 @@ describe('normalization', () => {
     });
   });
 
-  it('normalizes a real (unfinished) sandbox decision: null features, no checks', () => {
-    // Trimmed from a real Didit sandbox response captured 2026-12-01.
-    const real = {
-      session_id: 'e0c2b994-420f-4c42-b50e-3e40de75aa37', session_kind: 'user', status: 'Not Started',
+  it('normalizes an unfinished decision with the real response structure (null features, no checks)', () => {
+    // Structure of a real Didit sandbox response (2026-12-01); all values fictional.
+    const unfinished = {
+      session_id: '00000000-0000-4000-8000-00000000a003', session_kind: 'user', status: 'Not Started',
       decision_trace: { status: 'Not Started', decided_by: null, decided_at: null },
       id_verifications: null, liveness_checks: null, face_matches: null, environment: 'sandbox',
-      vendor_data: '64a93548-d285-4f44-9f59-04efe9492e55', metadata: { externalReference: 'sandbox-applicant' },
+      vendor_data: 'ver_fictional_0003', metadata: { externalReference: 'applicant-fictional-0003' },
     };
-    expect(normalizeDecision(real, 'x')).toEqual({
-      provider: 'didit', providerSessionId: 'e0c2b994-420f-4c42-b50e-3e40de75aa37', status: 'pending', outcome: 'pending', checks: [], findings: [],
+    expect(normalizeDecision(unfinished, 'x')).toEqual({
+      provider: 'didit', providerSessionId: '00000000-0000-4000-8000-00000000a003', status: 'pending', outcome: 'pending', checks: [], findings: [],
     });
   });
 
-  it('normalizes a REAL completed sandbox decision (document, liveness, face match)', () => {
-    const real = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/didit-approved-real.json', import.meta.url)), 'utf8'));
+  it('normalizes a completed decision with the real response structure (document, liveness, face match)', () => {
+    // Regression for the real sandbox validation: structure from a real response, fictional values.
+    const real = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/didit-approved.sanitized.json', import.meta.url)), 'utf8'));
     expect(normalizeDecision(real, 'x')).toEqual({
       provider: 'didit',
-      providerSessionId: 'ae8a7b84-3c10-414d-b9e6-1e4f52c83591',
+      providerSessionId: '00000000-0000-4000-8000-00000000a001',
       status: 'completed',
       outcome: 'passed',
       checks: [
@@ -169,8 +170,8 @@ describe('normalization', () => {
         { check: 'face_match', outcome: 'passed', score: 95, findings: [] },
       ],
       findings: [],
-      person: { firstName: 'Gustavo', lastName: 'Matsumoto', dateOfBirth: '1990-06-15', documentType: 'Passport', documentCountry: 'BRA', documentNumberLast4: '1181' },
-      completedAt: '2026-12-01T10:02:23.804Z',
+      person: { firstName: 'Avery', lastName: 'Example', dateOfBirth: '1985-01-01', documentType: 'Passport', documentCountry: 'UTO', documentNumberLast4: '4242' },
+      completedAt: '2030-01-15T09:05:00.000Z',
     });
   });
 
@@ -271,16 +272,16 @@ describe('DiditProvider: webhook security', () => {
     expect(await didit.verifyWebhook({ rawBody: new Uint8Array(), headers: {} })).toBe(false);
   });
 
-  it('parses a REAL Didit webhook envelope (uses timestamp, not the older session created_at)', async () => {
-    const real = readFileSync(fileURLToPath(new URL('./fixtures/didit-webhook-envelope-real.json', import.meta.url)), 'utf8');
+  it('parses a webhook envelope with the real structure (uses timestamp, not the older session created_at)', async () => {
+    const real = readFileSync(fileURLToPath(new URL('./fixtures/didit-webhook-envelope.sanitized.json', import.meta.url)), 'utf8');
     const event = didit.parseWebhook({ rawBody: real, headers: {} });
     expect(event).toEqual({
       provider: 'didit',
-      eventId: '3704b62d-c698-4cfc-a138-bb4bdce60558',
-      providerSessionId: '167b24e2-b3ff-4bbd-b8d9-9523641b037d',
-      referenceId: '6544c5d1-5c2d-4080-8d9f-458b6718537a',
+      eventId: '00000000-0000-4000-8000-00000000e001',
+      providerSessionId: '00000000-0000-4000-8000-00000000a002',
+      referenceId: 'ver_fictional_0002',
       status: 'completed',
-      occurredAt: new Date(1796121077 * 1000).toISOString(),
+      occurredAt: new Date(1894000000 * 1000).toISOString(),
     });
     // Freshness uses the signed body timestamp; created_at (session creation) is ~4 minutes older.
     const body = JSON.parse(real);
