@@ -1,13 +1,27 @@
 {
-  "name": "@sentinel/store-mysql",
+  "name": "@blueolive/sentinel-store-mysql",
   "version": "0.1.0-alpha.0",
   "description": "MySQL / MariaDB storage for Sentinel: append-only evidence records, verification sessions and processed webhook events.",
   "license": "Apache-2.0",
   "author": "Blue Olive LLC",
+  "keywords": [
+    "mysql",
+    "mariadb",
+    "evidence",
+    "audit-trail",
+    "participant-verification",
+    "storage"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "import": "./dist/index.js",
@@ -15,9 +29,6 @@
       "types": "./dist/index.d.ts"
     }
   },
-  "files": [
-    "dist"
-  ],
   "engines": {
     "node": ">=20.0.0"
   },
@@ -25,7 +36,8 @@
     "build": "tsup"
   },
   "peerDependencies": {
-    "@sentinel/core": "0.1.0-alpha.0",
+    "@blueolive/sentinel-core": "0.1.0-alpha.0",
     "mysql2": "^3.14.1"
-  }
+  },
+  "sideEffects": false
 }

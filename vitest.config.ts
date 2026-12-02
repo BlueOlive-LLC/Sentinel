@@ -7,11 +7,11 @@ export default defineConfig({
   resolve: {
     // Order matters: the more specific subpath first.
     alias: [
-      { find: '@sentinel/provider-didit/testing', replacement: src('./packages/provider-didit/src/testing/index.ts') },
-      { find: '@sentinel/provider-didit', replacement: src('./packages/provider-didit/src/index.ts') },
-      { find: '@sentinel/store-mysql', replacement: src('./packages/store-mysql/src/index.ts') },
-      { find: '@sentinel/profile-dbnalliance', replacement: src('./packages/profile-dbnalliance/src/index.ts') },
-      { find: '@sentinel/core', replacement: src('./packages/core/src/index.ts') },
+      { find: '@blueolive/sentinel-provider-didit/testing', replacement: src('./packages/provider-didit/src/testing/index.ts') },
+      { find: '@blueolive/sentinel-provider-didit', replacement: src('./packages/provider-didit/src/index.ts') },
+      { find: '@blueolive/sentinel-store-mysql', replacement: src('./packages/store-mysql/src/index.ts') },
+      { find: '@blueolive/sentinel-profile-dbnalliance', replacement: src('./packages/profile-dbnalliance/src/index.ts') },
+      { find: '@blueolive/sentinel-core', replacement: src('./packages/core/src/index.ts') },
     ],
   },
   test: {

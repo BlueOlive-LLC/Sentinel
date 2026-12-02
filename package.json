@@ -19,9 +19,9 @@
     "schemas": "tsx packages/core/scripts/emit-schemas.ts",
     "example": "tsx examples/fictional-enrollment.ts",
     "example:kyc": "tsx examples/kyc-demo.ts",
-    "example:kyc-server": "tsx --env-file-if-exists=.env examples/kyc-server.ts",
-    "example:didit-sandbox": "tsx --env-file-if-exists=.env examples/didit-sandbox-check.ts",
-    "example:didit-sandbox-flow": "tsx --env-file-if-exists=.env examples/didit-sandbox-flow.ts"
+    "example:kyc-server": "tsx examples/kyc-server.ts",
+    "example:didit-sandbox": "tsx examples/didit-sandbox-check.ts",
+    "example:didit-sandbox-flow": "tsx examples/didit-sandbox-flow.ts"
   },
   "devDependencies": {
     "@types/node": "22.15.0",

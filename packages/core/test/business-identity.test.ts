@@ -1,7 +1,7 @@
 // Fictional businesses and identifiers only.
 import { describe, expect, it } from 'vitest';
-import { EvidenceRecorder, InMemoryEvidenceStore, assessBusinessIdentity, type BusinessIdentityInput } from '@sentinel/core';
-import { dbnaIdentifierProfile } from '@sentinel/profile-dbnalliance';
+import { EvidenceRecorder, InMemoryEvidenceStore, assessBusinessIdentity, type BusinessIdentityInput } from '@blueolive/sentinel-core';
+import { dbnaIdentifierProfile } from '@blueolive/sentinel-profile-dbnalliance';
 
 const letter = { kind: 'document' as const, ref: 'doc://bluefin/irs-ein-letter.pdf', source: 'consumer-upload' };
 const base: BusinessIdentityInput = {

@@ -3,16 +3,16 @@
 // Skipped otherwise. Each run uses its own table prefix and drops its tables.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import mysql, { type Pool } from 'mysql2/promise';
-import { EvidenceRecorder, InMemoryEvidenceStore, KycVerificationFlow } from '@sentinel/core';
-import { DiditProvider } from '@sentinel/provider-didit';
-import { MockDidit } from '@sentinel/provider-didit/testing';
+import { EvidenceRecorder, InMemoryEvidenceStore, KycVerificationFlow } from '@blueolive/sentinel-core';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
+import { MockDidit } from '@blueolive/sentinel-provider-didit/testing';
 import {
   EvidenceIntegrityError,
   MySqlEvidenceStore,
   MySqlVerificationSessionStore,
   installImmutabilityTriggers,
   migrate,
-} from '@sentinel/store-mysql';
+} from '@blueolive/sentinel-store-mysql';
 import { evidenceStoreContract, sessionStoreContract } from '../../core/test/contracts.js';
 import { passedIdentity } from '../../core/test/fixtures.js';
 

@@ -1,13 +1,27 @@
 {
-  "name": "@sentinel/profile-dbnalliance",
+  "name": "@blueolive/sentinel-profile-dbnalliance",
   "version": "0.1.0-alpha.0",
   "description": "Optional DBNAlliance policy profile for Sentinel: Appendix A business identifier schemes and representation rules from the DBNAlliance Policy for Using Identifiers v1.2.1 (March 2024). Not affiliated with or endorsed by DBNAlliance.",
   "license": "Apache-2.0",
   "author": "Blue Olive LLC",
+  "keywords": [
+    "dbnalliance",
+    "e-invoicing",
+    "business-identifier",
+    "identifier-scheme",
+    "participant-verification",
+    "policy-profile"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "import": "./dist/index.js",
@@ -15,9 +29,6 @@
       "types": "./dist/index.d.ts"
     }
   },
-  "files": [
-    "dist"
-  ],
   "engines": {
     "node": ">=20.0.0"
   },
@@ -25,6 +36,7 @@
     "build": "tsup"
   },
   "peerDependencies": {
-    "@sentinel/core": "0.1.0-alpha.0"
-  }
+    "@blueolive/sentinel-core": "0.1.0-alpha.0"
+  },
+  "sideEffects": false
 }

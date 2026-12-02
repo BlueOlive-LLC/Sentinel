@@ -7,5 +7,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   target: 'node20',
-  external: ['@sentinel/core', 'mysql2'],
+  external: ['@blueolive/sentinel-core', 'mysql2'],
 });

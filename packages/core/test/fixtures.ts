@@ -1,5 +1,5 @@
 // Fictional people and businesses only.
-import { AuthorityScopes, type ConsentRecord, type DelegatedAuthority, type IdentityVerificationResult } from '@sentinel/core';
+import { AuthorityScopes, type ConsentRecord, type DelegatedAuthority, type IdentityVerificationResult } from '@blueolive/sentinel-core';
 
 export const passedIdentity: IdentityVerificationResult = {
   provider: 'example-provider',

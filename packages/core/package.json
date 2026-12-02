@@ -1,13 +1,32 @@
 {
-  "name": "@sentinel/core",
+  "name": "@blueolive/sentinel-core",
   "version": "0.1.0-alpha.0",
   "description": "Framework-independent core of Sentinel: verification models, JSON Schemas, provider interfaces, identifier normalization, delegated-authority assessment and evidence records.",
   "license": "Apache-2.0",
   "author": "Blue Olive LLC",
+  "keywords": [
+    "participant-verification",
+    "kyc",
+    "kyb",
+    "e-invoicing",
+    "business-identifier",
+    "delegated-authority",
+    "consent",
+    "audit",
+    "evidence",
+    "json-schema"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "schemas",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "import": "./dist/index.js",
@@ -16,14 +35,11 @@
     },
     "./schemas/*": "./schemas/*"
   },
-  "files": [
-    "dist",
-    "schemas"
-  ],
   "scripts": {
     "build": "tsup"
   },
   "dependencies": {
     "zod": "4.6.5"
-  }
+  },
+  "sideEffects": false
 }

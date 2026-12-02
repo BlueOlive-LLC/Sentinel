@@ -4,7 +4,7 @@ import type { BusinessIdentifier } from '../schemas/business.js';
 /**
  * A network's rules for business identifiers (which schemes are allowed and
  * how values are represented), kept separate from the generic registry so the
- * core stays network-neutral. Example: @sentinel/profile-dbnalliance.
+ * core stays network-neutral. Example: @blueolive/sentinel-profile-dbnalliance.
  */
 export interface IdentifierPolicyProfile {
   /** Stable id, e.g. 'dbnalliance-identifiers'. */

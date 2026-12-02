@@ -1,7 +1,7 @@
 // Tests for the DBNAlliance identifier profile against the Policy for Using
 // Identifiers v1.2.1 (March 2024). Identifier values below are fictional.
 import { describe, expect, it } from 'vitest';
-import { normalizeIdentifier } from '@sentinel/core';
+import { normalizeIdentifier } from '@blueolive/sentinel-core';
 import {
   APPENDIX_A_ANOMALIES,
   APPENDIX_A_ROWS,
@@ -12,7 +12,7 @@ import {
   parseCombinedForm,
   toCombinedForm,
   toDbnaValue,
-} from '@sentinel/profile-dbnalliance';
+} from '@blueolive/sentinel-profile-dbnalliance';
 
 const codes = (r: { findings: { code: string }[] }) => r.findings.map((f) => f.code);
 

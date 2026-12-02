@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentinel KYC Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How to add identity verification (ID document, liveness, face match) to your application with Sentinel, step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a document page with one interactive walkthrough (person's phone on the left, your server on the right), then a numbered setup guide and reference tables. */
+:root {
+  --bg: #f4f6f3;          /* cool paper, olive-tinted */
+  --surface: #ffffff;
+  --sunk: #e9ede6;
+  --ink: #16212b;          /* slate ink */
+  --muted: #56636d;
+  --line: #d4dbd2;
+  --olive: #55701c;        /* accent: Blue Olive */
+  --olive-soft: #e5edd3;
+  --blue: #245b8f;         /* secondary: links, server side */
+  --blue-soft: #dfe9f3;
+  --pass: #2f7a3e;
+  --fail: #b3352b;
+  --warn: #9a6a00;
+  --code-bg: #17222c;
+  --code-fg: #dfe7ee;
+  --code-dim: #8796a3;
+  --code-str: #b9d98a;
+  --code-key: #8cc3f0;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11181e; --surface: #18222a; --sunk: #0d1318; --ink: #e4eae6; --muted: #9aa8ad; --line: #2a3740;
+    --olive: #a8c66a; --olive-soft: #26321a; --blue: #7fb2e3; --blue-soft: #1a2c3c;
+    --pass: #6fc282; --fail: #f08a80; --warn: #e3b24f;
+    --code-bg: #0b1116; --code-fg: #dfe7ee; --code-dim: #7d8c98; --code-str: #b9d98a; --code-key: #8cc3f0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11181e; --surface: #18222a; --sunk: #0d1318; --ink: #e4eae6; --muted: #9aa8ad; --line: #2a3740;
+  --olive: #a8c66a; --olive-soft: #26321a; --blue: #7fb2e3; --blue-soft: #1a2c3c;
+  --pass: #6fc282; --fail: #f08a80; --warn: #e3b24f;
+  --code-bg: #0b1116; --code-fg: #dfe7ee; --code-dim: #7d8c98; --code-str: #b9d98a; --code-key: #8cc3f0;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; border-radius: 4px; }
+code, pre { font-family: var(--font-mono); }
+:not(pre) > code { font-size: .88em; background: var(--sunk); padding: .1em .35em; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); font-stretch: 112%; line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.prose { max-width: 68ch; display: grid; gap: 14px; }
+.eyebrow { font: 600 .74rem/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--olive); }
+
+/* Header */
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 1.05rem/1 var(--font-display); font-stretch: 112%; color: var(--ink); text-decoration: none; }
+.brand svg { flex: none; }
+nav.links { display: flex; gap: 18px; flex-wrap: wrap; font-size: .92rem; }
+nav.links a { color: var(--muted); text-decoration: none; }
+nav.links a:hover { color: var(--ink); }
+
+/* Hero */
+.hero { padding-block: 56px 40px; }
+.hero .wrap { display: grid; gap: 18px; }
+.hero h1 { font-size: clamp(2rem, 5.4vw, 3.4rem); max-width: 20ch; }
+.hero .lede { font-size: 1.12rem; color: var(--muted); max-width: 62ch; }
+.pillrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pill { font: 500 .8rem/1 var(--font-mono); padding: 7px 10px; border-radius: 999px; background: var(--olive-soft); color: var(--ink); }
+.pill.alt { background: var(--blue-soft); }
+.callout {
+  display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--olive);
+  background: var(--surface); border-radius: 6px; max-width: 68ch;
+}
+.callout strong { font-family: var(--font-display); font-stretch: 112%; }
+
+section.block { padding-block: 48px; border-top: 1px solid var(--line); }
+section.block > .wrap { display: grid; gap: 22px; }
+
+/* Walkthrough */
+.walk { display: grid; gap: 18px; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
+.steps button {
+  font: 500 .84rem/1.2 var(--font-body); color: var(--muted); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer;
+  display: inline-flex; gap: 8px; align-items: center;
+}
+.steps button .n { font: 600 .75rem/1 var(--font-mono); color: var(--olive); }
+.steps button[aria-current="step"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.steps button[aria-current="step"] .n { color: var(--olive-soft); }
+.stage { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .stage { grid-template-columns: minmax(0, 1fr); } .phone { margin: 0 auto; } }
+
+.side-label { font: 600 .72rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.phone {
+  width: 100%; max-width: 300px; aspect-ratio: 9 / 17.5; border-radius: 34px; padding: 12px;
+  background: var(--ink); box-shadow: 0 18px 40px -24px rgba(10, 20, 30, .55);
+}
+.screen {
+  height: 100%; border-radius: 24px; background: var(--surface); overflow: hidden;
+  display: flex; flex-direction: column; color: var(--ink);
+}
+.urlbar { font: 500 .7rem/1 var(--font-mono); color: var(--muted); background: var(--sunk); margin: 10px 10px 0; padding: 7px 10px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 6px; align-items: center; }
+.urlbar svg { flex: none; }
+.scr { flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; font-size: .86rem; }
+.scr h4 { margin: 0; font: 700 1.05rem/1.2 var(--font-display); font-stretch: 112%; }
+.scr .sub { color: var(--muted); font-size: .8rem; }
+.btn { display: block; text-align: center; padding: 11px; border-radius: 10px; background: var(--olive); color: var(--surface); font-weight: 600; font-size: .85rem; border: 0; }
+.btn.ghost { background: var(--sunk); color: var(--ink); }
+.mailcard { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.mailcard .from { font-size: .74rem; color: var(--muted); }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--sunk); border-top-color: var(--olive); margin: 30px auto 6px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.idcard { border-radius: 10px; background: linear-gradient(160deg, var(--blue-soft), var(--olive-soft)); border: 2px dashed var(--olive); padding: 12px; display: grid; gap: 8px; aspect-ratio: 1.58; }
+.idcard .row { display: flex; gap: 10px; }
+.idcard .ph { width: 30%; aspect-ratio: .8; background: var(--line); border-radius: 4px; }
+.idcard .lines { flex: 1; display: grid; gap: 5px; align-content: start; }
+.idcard .lines i { display: block; height: 6px; border-radius: 3px; background: var(--line); }
+.mrz { font: 500 .5rem/1.3 var(--font-mono); letter-spacing: .04em; color: var(--muted); word-break: break-all; margin-top: auto; }
+.oval { width: 62%; aspect-ratio: .78; margin: 8px auto; border-radius: 50%; border: 3px solid var(--olive); position: relative; background: radial-gradient(circle at 50% 38%, var(--line) 0 22%, transparent 23%), radial-gradient(ellipse at 50% 92%, var(--line) 0 42%, transparent 43%); }
+.oval.scan::after { content: ""; position: absolute; left: 6%; right: 6%; height: 2px; background: var(--olive); top: 20%; animation: scan 2.2s ease-in-out infinite; }
+@keyframes scan { 50% { top: 78%; } }
+.checklist { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.checklist li { display: flex; gap: 8px; align-items: center; font-size: .82rem; }
+.tick { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; color: var(--surface); flex: none; }
+.tick.ok { background: var(--pass); }
+.tick.no { background: var(--fail); }
+.tick.wait { background: var(--line); color: var(--muted); }
+.statusbig { text-align: center; display: grid; gap: 6px; margin-top: 18px; }
+.statusbig .ring { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; font-size: 1.6rem; color: var(--surface); }
+
+.server { display: grid; gap: 14px; min-width: 0; }
+.server h3 { font-size: 1.3rem; }
+.server .what { color: var(--muted); max-width: 66ch; }
+pre.code {
+  margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 14px 16px;
+  font-size: .82rem; line-height: 1.55; overflow-x: auto; tab-size: 2;
+}
+pre.code .c { color: var(--code-dim); }
+pre.code .s { color: var(--code-str); }
+pre.code .k { color: var(--code-key); }
+.log { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.log .h { font: 600 .72rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.log ol { list-style: none; margin: 0; padding: 8px 0; font: .8rem/1.5 var(--font-mono); }
+.log li { padding: 3px 12px; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; }
+.log li .m { color: var(--muted); }
+.log li.ok .m { color: var(--pass); }
+.log li.bad .m { color: var(--fail); }
+.log li.info .m { color: var(--blue); }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.controls .nav { display: flex; gap: 8px; }
+.cbtn { font: 600 .88rem/1 var(--font-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.cbtn.primary { background: var(--olive); border-color: var(--olive); color: var(--surface); }
+.cbtn:disabled { opacity: .45; cursor: default; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.toggle button { font: 500 .82rem/1 var(--font-body); padding: 9px 12px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* Guide */
+.guide { counter-reset: g; display: grid; gap: 30px; }
+.gstep { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
+.gstep .num { counter-increment: g; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--olive); color: var(--olive); display: grid; place-items: center; font: 700 .95rem/1 var(--font-display); }
+.gstep .num::before { content: counter(g); }
+.gstep .body { display: grid; gap: 12px; min-width: 0; }
+.gstep ul, .gstep ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { font: 500 .82rem/1 var(--font-mono); padding: 8px 12px; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--sunk); color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--code-bg); color: var(--code-fg); border-color: var(--code-bg); }
+.tabbed pre.code { border-top-left-radius: 0; }
+
+/* Tables */
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .74rem/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.card .k { font: 600 .72rem/1 var(--font-mono); color: var(--olive); letter-spacing: .08em; text-transform: uppercase; }
+.card p { color: var(--muted); font-size: .92rem; }
+.copyrow { position: relative; }
+.copy { position: absolute; top: 8px; right: 8px; font: 500 .72rem/1 var(--font-mono); padding: 6px 8px; border-radius: 6px; border: 1px solid #3a4a57; background: #22303b; color: var(--code-fg); cursor: pointer; }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: .86rem; }
+footer .wrap { display: grid; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) { .spinner, .oval.scan::after { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Sentinel home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L23 6 V13 C23 18.5 18.8 22.6 13 24 C7.2 22.6 3 18.5 3 13 V6 Z" fill="none" stroke="var(--olive)" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 13.2 L11.8 16.4 L17.8 9.8" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Sentinel
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#walkthrough">Walkthrough</a>
+      <a href="#setup">Setup</a>
+      <a href="#try">Try it</a>
+      <a href="#reference">Reference</a>
+      <a id="repoLink" href="#" hidden>Repository</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Participant verification library · v0.1.0-alpha</span>
+      <h1>Add identity verification to your enrollment flow</h1>
+      <p class="lede">Sentinel is an open-source TypeScript library for e-invoicing and business networks. It runs inside your own application: you send a person a verification link, they scan an ID document and take a selfie with a KYC provider, and Sentinel gives your app a normalized result and an append-only evidence record. Your app keeps its users and makes the final decision.</p>
+      <div class="pillrow" aria-label="Checks">
+        <span class="pill">ID document</span><span class="pill">Liveness</span><span class="pill">Face match</span>
+        <span class="pill alt">Signed webhooks</span><span class="pill alt">Evidence records</span><span class="pill alt">MySQL / MariaDB</span>
+      </div>
+      <div class="callout">
+        <strong>Identity is not authority.</strong>
+        <p>A passed ID check proves who the person is. It does not prove they may enroll a business. Sentinel checks delegated authority separately with <code>assessDelegatedAuthority</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="walkthrough">
+    <div class="wrap">
+      <div class="prose">
+        <span class="eyebrow">Walkthrough</span>
+        <h2>One verification, step by step</h2>
+        <p>On the left is what the person being verified sees. On the right is what your server runs at that moment. Switch to the declined path to see a failed face match.</p>
+      </div>
+
+      <div class="walk">
+        <ol class="steps" id="stepTabs" aria-label="Verification steps"></ol>
+        <div class="stage">
+          <div>
+            <div class="side-label"><span class="dot" style="background: var(--olive)"></span>The person</div>
+            <div class="phone"><div class="screen" id="screen" aria-live="polite"></div></div>
+          </div>
+          <div class="server">
+            <div class="side-label"><span class="dot" style="background: var(--blue)"></span>Your server</div>
+            <h3 id="stepTitle"></h3>
+            <p class="what" id="stepWhat"></p>
+            <pre class="code" id="stepCode"></pre>
+            <div class="log"><div class="h" id="logHead">Server log</div><ol id="stepLog"></ol></div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="toggle" role="group" aria-label="Scenario">
+            <button type="button" id="pathPass" aria-pressed="true">Approved path</button>
+            <button type="button" id="pathFail" aria-pressed="false">Declined path</button>
+          </div>
+          <div class="nav">
+            <button type="button" class="cbtn" id="prev">Back</button>
+            <button type="button" class="cbtn primary" id="next">Next step</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="setup">
+    <div class="wrap">
+      <div class="prose">
+        <span class="eyebrow">Setup</span>
+        <h2>Add it to your Node.js app</h2>
+        <p>Everything below runs in your own server. Sentinel has no web framework and no database dependency in its core, so the routes work the same in Express, NestJS, Fastify or plain <code>node:http</code>.</p>
+      </div>
+
+      <div class="guide">
+        <div class="gstep"><div class="num" aria-hidden="true"></div><div class="body">
+          <h3>Install the packages</h3>
+          <p>Node.js 20 or later. The packages are pre-release and not yet on npm; until they are, use the workspace in this repository.</p>
+          <div class="copyrow"><pre class="code" data-lang="sh">npm install @blueolive/sentinel-core @blueolive/sentinel-provider-didit
+npm install @blueolive/sentinel-store-mysql mysql2   # optional: MySQL / MariaDB storage</pre></div>
+        </div></div>
+
+        <div class="gstep"><div class="num" aria-hidden="true"></div><div class="body">
+          <h3>Set up the KYC provider</h3>
+          <p>Didit is the first example provider. In the Didit console:</p>
+          <ol>
+            <li>Create a <strong>sandbox</strong> application. Its API keys start with <code>sk_test_</code>.</li>
+            <li>Create a workflow with <strong>ID verification, liveness and face match</strong>. Note the workflow id.</li>
+            <li>Add a webhook destination pointing at <code>https://&lt;your-app&gt;/webhooks/kyc</code>, subscribed to session status events. Note the webhook secret.</li>
+          </ol>
+          <p>Put the three values in environment variables. Never commit them.</p>
+          <div class="copyrow"><pre class="code" data-lang="sh">DIDIT_API_KEY=sk_test_...
+DIDIT_WORKFLOW_ID=...
+DIDIT_WEBHOOK_SECRET=...</pre></div>
+        </div></div>
+
+        <div class="gstep"><div class="num" aria-hidden="true"></div><div class="body">
+          <h3>Create the flow</h3>
+          <p>Pick a store for sessions and evidence. In-memory stores are for tests; use MySQL or your own implementation of the two store interfaces in production.</p>
+          <div class="copyrow"><pre class="code">import mysql from 'mysql2/promise';
+import { KycVerificationFlow } from '@blueolive/sentinel-core';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
+import { migrate, MySqlEvidenceStore, MySqlVerificationSessionStore } from '@blueolive/sentinel-store-mysql';
+
+const pool = mysql.createPool({ uri: process.env.DATABASE_URL });
+await migrate(pool);   // creates the sentinel_* tables if missing; safe on every start
+
+export const kyc = new KycVerificationFlow({
+  provider: new DiditProvider({
+    apiKey: process.env.DIDIT_API_KEY!,
+    workflowId: process.env.DIDIT_WORKFLOW_ID!,
+    webhookSecret: process.env.DIDIT_WEBHOOK_SECRET!,
+  }),
+  sessions: new MySqlVerificationSessionStore(pool),
+  evidence: new MySqlEvidenceStore(pool),
+  linkBaseUrl: 'https://app.example.com/verify',   // your public route; the token is appended
+  onResult: async ({ verification }) => {
+    // Update your own records. Must be idempotent: it is retried if it throws.
+  },
+});</pre></div>
+        </div></div>
+
+        <div class="gstep"><div class="num" aria-hidden="true"></div><div class="body">
+          <h3>Add three routes</h3>
+          <p>One creates the link, one serves it, one receives the provider's webhook. The webhook route needs the <strong>raw</strong> request body, because the signature covers those exact bytes.</p>
+          <div class="tabbed">
+            <div class="tabs" role="tablist" aria-label="Framework">
+              <button type="button" role="tab" aria-selected="true" data-tab="express">Express</button>
+              <button type="button" role="tab" aria-selected="false" data-tab="nest">NestJS</button>
+            </div>
+            <div class="copyrow" data-panel="express"><pre class="code">// 1. Your app starts a verification for one of its applicants
+app.post('/applicants/:id/kyc', express.json(), async (req, res) => {
+  const { verification, url } = await kyc.createVerification({
+    externalReference: req.params.id,
+    returnUrl: 'https://app.example.com/kyc/done',
+  });
+  await saveVerificationId(req.params.id, verification.id);   // your own table
+  res.json({ url });                                           // email or show it to the person
+});
+
+// 2. The person opens the link
+app.get('/verify/:token', async (req, res) => {
+  const r = await kyc.openVerificationLink(req.params.token);
+  switch (r.kind) {
+    case 'redirect':          return res.redirect(302, r.url);
+    case 'already_submitted': return res.send('Already submitted. You can close this page.');
+    case 'expired':           return res.status(410).send('This link has expired.');
+    case 'invalid':           return res.status(404).send('Invalid link.');
+  }
+});
+
+// 3. The provider reports a status change
+app.post('/webhooks/kyc', express.raw({ type: '*/*' }), async (req, res) => {
+  const result = await kyc.handleWebhook({ rawBody: req.body, headers: req.headers });
+  res.status(result.status === 'rejected' ? 401 : 200).json(result);
+});</pre></div>
+            <div class="copyrow" data-panel="nest" hidden><pre class="code">// main.ts: NestFactory.create(AppModule, { rawBody: true })
+
+@Post('applicants/:id/kyc')
+async start(@Param('id') id: string) {
+  const { verification, url } = await this.kyc.createVerification({ externalReference: id });
+  await this.applicants.saveVerificationId(id, verification.id);
+  return { url };
+}
+
+@Get('verify/:token')
+async open(@Param('token') token: string, @Res() res: Response) {
+  const r = await this.kyc.openVerificationLink(token);
+  if (r.kind === 'redirect') return res.redirect(302, r.url);
+  return res.status(r.kind === 'invalid' ? 404 : r.kind === 'expired' ? 410 : 200).send(r.kind);
+}
+
+@Post('webhooks/kyc')
+async webhook(@Req() req: RawBodyRequest&lt;Request&gt;, @Res() res: Response) {
+  const result = await this.kyc.handleWebhook({ rawBody: req.rawBody!, headers: req.headers });
+  res.status(result.status === 'rejected' ? 401 : 200).json(result);
+}</pre></div>
+          </div>
+        </div></div>
+
+        <div class="gstep"><div class="num" aria-hidden="true"></div><div class="body">
+          <h3>Read the result and decide</h3>
+          <p>Sentinel reports. Your app approves or rejects.</p>
+          <div class="copyrow"><pre class="code">const v = await kyc.getVerification(verificationId);
+if (v?.outcome === 'passed') {
+  // identity verified. Authority to act for the business is a separate check:
+  // assessDelegatedAuthority({ requiredScope, participantId, actorId, authorities, actorIdentity })
+}
+
+await kyc.listVerifications('applicant-1001');   // every attempt, newest first
+await kyc.getEvidenceHistory(verificationId);     // append-only history, for disputes
+await kyc.erasePersonalData(verificationId);      // provider erasure + drop extracted details</pre></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="try">
+    <div class="wrap">
+      <div class="prose">
+        <span class="eyebrow">Try it</span>
+        <h2>Run it on your machine</h2>
+        <p>The first two commands need no account and no credentials. They use a Didit simulator built from Didit's public documentation; passing against it does not prove compatibility with the real service, which is what the sandbox commands are for.</p>
+      </div>
+      <div class="copyrow"><pre class="code" data-lang="sh" id="cloneBlock">git clone &lt;repository URL&gt; sentinel
+cd sentinel
+npm install</pre></div>
+      <div class="tablebox"><table>
+        <thead><tr><th>Command</th><th>What you see</th><th>Needs</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm run example:kyc</code></td><td>The full flow over real HTTP: create, open link, hosted page, signed webhook, result, duplicate webhook, reopened link. Add <code>-- decline_face_match</code> for a decline.</td><td>Nothing</td></tr>
+          <tr><td><code>npm run example:kyc-server</code></td><td>The example app as a server. Open the link it prints and click through the simulated ID and selfie pages yourself.</td><td>Nothing (Didit and MySQL are used if their variables are set)</td></tr>
+          <tr><td><code>npm run example</code></td><td>Business identifier, name match, identity versus authority, and the evidence history for a fictional participant.</td><td>Nothing</td></tr>
+          <tr><td><code>npm run example:didit-sandbox-flow</code></td><td>The whole Sentinel flow against the real Didit sandbox, polling instead of webhooks.</td><td>Didit sandbox key and workflow id</td></tr>
+          <tr><td><code>npm run example:didit-sandbox</code></td><td>Checks the adapter against the real sandbox. <code>-- --wait</code> lets you finish the hosted flow and checks the normalized result.</td><td>Didit sandbox key and workflow id</td></tr>
+          <tr><td><code>npm test</code></td><td>The test suite. Set <code>SENTINEL_TEST_MYSQL_URL</code> to include the MySQL store tests.</td><td>Nothing</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="block" id="reference">
+    <div class="wrap">
+      <div class="prose">
+        <span class="eyebrow">Reference</span>
+        <h2>Statuses, results and guarantees</h2>
+      </div>
+
+      <div class="grid2">
+        <div class="tablebox"><table>
+          <thead><tr><th>Outcome</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>passed</code></td><td>The provider approved and every required check (document, liveness, face match by default) is present and not failed.</td></tr>
+            <tr><td><code>failed</code></td><td>Declined, or a required check is missing (<code>REQUIRED_CHECK_MISSING</code>) or failed.</td></tr>
+            <tr><td><code>inconclusive</code></td><td>No clear decision, for example an abandoned or expired session.</td></tr>
+            <tr><td><code>pending</code></td><td>Not finished yet.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tablebox"><table>
+          <thead><tr><th>Webhook result</th><th>Respond with</th></tr></thead>
+          <tbody>
+            <tr><td><code>processed</code></td><td>200. The decision was re-fetched, stored and, if it changed, recorded as evidence.</td></tr>
+            <tr><td><code>duplicate</code></td><td>200. That event id was already handled.</td></tr>
+            <tr><td><code>ignored</code></td><td>200. Unknown session, or an authentic event that is not a status change (a console test event).</td></tr>
+            <tr><td><code>rejected</code></td><td>401. Bad signature or a stale timestamp (older than 5 minutes).</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="k">Links</span><h3>Unguessable and short-lived</h3><p>256 random bits, returned once. Only the SHA-256 is stored. Links expire after 24 hours by default, and reopening one continues the same verification.</p></div>
+        <div class="card"><span class="k">Webhooks</span><h3>A signal, never the source</h3><p>Signatures are checked in constant time over the raw body. The decision is always re-fetched from the provider, so a replayed or out-of-order webhook cannot set a wrong result.</p></div>
+        <div class="card"><span class="k">Evidence</span><h3>Append-only history</h3><p>Each decision change adds a record that supersedes the last. The MySQL store hashes every row and can block edits with database triggers.</p></div>
+        <div class="card"><span class="k">Privacy</span><h3>Minimal personal data</h3><p>Evidence holds check outcomes and the provider reference, never images or document numbers. <code>erasePersonalData</code> removes the extracted details.</p></div>
+      </div>
+
+      <div class="prose">
+        <h3>Use a different KYC provider</h3>
+        <p>Implement the <code>IKYC</code> interface from <code>@blueolive/sentinel-core</code> and pass it as <code>provider</code>. Nothing else changes.</p>
+      </div>
+      <div class="tablebox"><table>
+        <thead><tr><th>Method</th><th>What it must do</th></tr></thead>
+        <tbody>
+          <tr><td><code>createSession</code></td><td>Return the hosted URL and the provider session id. Pass <code>referenceId</code> to the provider so webhooks can be matched.</td></tr>
+          <tr><td><code>getResult</code></td><td>Fetch the decision and normalize it to <code>IdentityVerificationResult</code>.</td></tr>
+          <tr><td><code>verifyWebhook</code></td><td>Authenticate the raw request, including replay protection. Never throw.</td></tr>
+          <tr><td><code>parseWebhook</code></td><td>Return a stable event id, the provider session id and the status.</td></tr>
+          <tr><td><code>deleteSessionData</code></td><td>Ask the provider to erase the session's data.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="cards">
+        <div class="card"><span class="k">Package</span><h3>@blueolive/sentinel-core</h3><p>Models and JSON Schema, business identity, identifiers, authority, consent, evidence, the IKYC interface and the verification-link flow.</p></div>
+        <div class="card"><span class="k">Package</span><h3>@blueolive/sentinel-provider-didit</h3><p>Didit adapter (example provider), plus a simulator under <code>/testing</code>.</p></div>
+        <div class="card"><span class="k">Package</span><h3>@blueolive/sentinel-store-mysql</h3><p>MySQL / MariaDB storage for sessions, evidence and webhook de-duplication.</p></div>
+        <div class="card"><span class="k">Package</span><h3>@blueolive/sentinel-profile-dbnalliance</h3><p>Optional DBNAlliance identifier policy profile (Appendix A, v1.2.1).</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sentinel is pre-release (0.1.0-alpha). Apache License 2.0. Copyright 2026 Blue Olive LLC.</p>
+    <p>Didit is used as an example provider only. It is not affiliated with, sponsored by or endorsed by Sentinel or Blue Olive LLC. The Didit adapter has been validated against the Didit sandbox; live mode has not been tested.</p>
+    <p>All names and values on this page are fictional.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+  // Tiny highlighter: comments, strings, a few keywords. Runs on raw text.
+  function highlight(src, lang) {
+    var out = '', i = 0, re = lang === 'sh'
+      ? /(#[^\n]*)|('(?:[^'\\\n]|\\.)*')/g
+      : /(\/\/[^\n]*)|('(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*")|\b(import|from|export|const|await|async|return|if|switch|case|new|true|false)\b/g;
+    var m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(i, m.index));
+      if (m[1]) out += '<span class="c">' + esc(m[1]) + '</span>';
+      else if (m[2]) out += '<span class="s">' + esc(m[2]) + '</span>';
+      else out += '<span class="k">' + esc(m[3]) + '</span>';
+      i = re.lastIndex;
+    }
+    return out + esc(src.slice(i));
+  }
+  function paint(pre) { pre.innerHTML = highlight(pre.textContent, pre.dataset.lang); }
+
+  // Repository link and clone URL, only when served from GitHub Pages (owner.github.io/repo).
+  var host = location.hostname, m = host.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (m) {
+    var repo = location.pathname.split('/').filter(Boolean)[0];
+    if (repo) {
+      var url = 'https://github.com/' + m[1] + '/' + repo;
+      var a = document.getElementById('repoLink'); a.href = url; a.hidden = false;
+      document.getElementById('cloneBlock').textContent = 'git clone ' + url + '.git sentinel\ncd sentinel\nnpm install';
+    }
+  }
+
+  document.querySelectorAll('pre.code').forEach(function (pre) {
+    if (pre.id !== 'stepCode') paint(pre);
+    if (!pre.parentElement.classList.contains('copyrow')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var text = pre.textContent;
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+    pre.parentElement.appendChild(b);
+  });
+
+  // Framework tabs
+  document.querySelectorAll('.tabbed').forEach(function (box) {
+    var tabs = box.querySelectorAll('[role="tab"]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+        box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
+      });
+    });
+  });
+
+  // ---------- Walkthrough ----------
+  var lock = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="4.5" width="7" height="5" rx="1" fill="currentColor"/><path d="M3 4.5V3a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+  var bar = function (u) { return '<div class="urlbar">' + lock + '<span>' + u + '</span></div>'; };
+  var mrz = 'IDUSAD123456789&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>9001019F3105114USA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;8<br>REYES&lt;&lt;JORDAN&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;';
+
+  var STEPS = [
+    {
+      tab: 'Create link',
+      title: 'Your app creates a verification',
+      what: 'An applicant reaches the identity step in your enrollment form. Your server asks Sentinel for a verification link, keeps the verification id next to its own applicant id, and sends the link to the person.',
+      code: "const { verification, url, expiresAt } = await kyc.createVerification({\n  externalReference: 'applicant-1001',          // your own id\n  returnUrl: 'https://app.example.com/kyc/done',\n  expectedDetails: { firstName: 'Jordan', lastName: 'Reyes' },\n});\n// url       -> https://app.example.com/verify/k3T9x...  (sent to the person)\n// expiresAt -> 24 hours from now",
+      log: [['info', 'POST /applicants/1001/kyc'], ['ok', 'verification 6f1c…e2 created · status: created'], ['ok', 'link token: 256 random bits · stored as SHA-256 only'], ['info', 'email sent to jordan.reyes@bluefin.example']],
+      screen: function () {
+        return bar('mail.example.com') + '<div class="scr"><h4>Inbox</h4>' +
+          '<div class="mailcard"><span class="from">Bluefin Supplier Portal · now</span><strong>Verify your identity to finish enrollment</strong>' +
+          '<span class="sub">Hi Jordan, please verify your identity. It takes about two minutes and you will need a photo ID.</span>' +
+          '<span class="btn">Start verification</span><span class="sub">This link expires in 24 hours.</span></div></div>';
+      }
+    },
+    {
+      tab: 'Open link',
+      title: 'The person opens the link',
+      what: 'Your route hands the token to Sentinel. On the first open Sentinel creates the provider session and returns its hosted URL; your route redirects there. Opening the link again, on another device or after a refresh, continues the same verification.',
+      code: "app.get('/verify/:token', async (req, res) => {\n  const r = await kyc.openVerificationLink(req.params.token);\n  if (r.kind === 'redirect') return res.redirect(302, r.url);\n  // 'already_submitted' | 'expired' | 'invalid' -> show a page\n});",
+      log: [['info', 'GET /verify/k3T9x…'], ['ok', 'token hash matched · link not expired'], ['ok', 'provider.createSession() -> Didit session a71d…'], ['ok', 'status: pending · 302 -> verify.didit.me/session/…']],
+      screen: function () {
+        return bar('app.example.com/verify/k3T9x…') + '<div class="scr"><div class="spinner" role="img" aria-label="Loading"></div>' +
+          '<h4 style="text-align:center">Opening secure verification</h4><p class="sub" style="text-align:center">You are being sent to our verification partner. Your photos go to them, not to this site.</p></div>';
+      }
+    },
+    {
+      tab: 'ID document',
+      title: 'The person photographs an ID document',
+      what: 'This page is hosted by the provider. Your server is not involved: the document images go straight to the provider, never through your app.',
+      code: '// Nothing runs on your server during this step.\n// The provider hosts the capture pages and runs the document checks.',
+      log: [['info', 'idle · waiting for the provider']],
+      screen: function () {
+        return bar('verify.didit.me') + '<div class="scr"><span class="sub">Step 1 of 2</span><h4>Scan the front of your ID</h4>' +
+          '<div class="idcard"><div class="row"><div class="ph"></div><div class="lines"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i><i style="width:45%"></i></div></div><div class="mrz">' + mrz + '</div></div>' +
+          '<span class="sub">Fit the card inside the frame. Avoid glare.</span><span class="btn">Take photo</span></div>';
+      }
+    },
+    {
+      tab: 'Selfie',
+      title: 'Liveness and face match',
+      what: 'The person takes a short selfie. The provider checks that a live person is present (liveness) and that the face matches the document photo (face match). Your server is still waiting.',
+      code: '// Still nothing on your server.\n// When the provider reaches a decision it sends a signed webhook (next step).',
+      log: [['info', 'idle · waiting for the provider']],
+      screen: function () {
+        return bar('verify.didit.me') + '<div class="scr"><span class="sub">Step 2 of 2</span><h4>Take a selfie</h4>' +
+          '<div class="oval scan" role="img" aria-label="Face outline"></div><span class="sub" style="text-align:center">Look at the camera and move slowly toward it.</span></div>';
+      }
+    },
+    {
+      tab: 'Webhook',
+      title: 'The provider sends a signed webhook',
+      what: 'Sentinel checks the signature over the raw body, rejects stale or repeated deliveries, then fetches the decision from the provider API instead of trusting the webhook body. It normalizes the result, stores it and appends an evidence record.',
+      code: "app.post('/webhooks/kyc', express.raw({ type: '*/*' }), async (req, res) => {\n  const result = await kyc.handleWebhook({ rawBody: req.body, headers: req.headers });\n  res.status(result.status === 'rejected' ? 401 : 200).json(result);\n});\n// result -> { status: 'processed', verificationId: '6f1c…e2', changed: true }",
+      log: function (fail) {
+        return [['info', 'POST /webhooks/kyc'], ['ok', 'X-Signature valid (HMAC-SHA256, constant-time)'], ['ok', 'signed timestamp within 300 s'], ['ok', 'event id not seen before'],
+          ['ok', 'GET /v3/session/a71d…/decision/ (re-fetched)'],
+          fail ? ['bad', 'normalized: document passed · liveness passed · face_match failed'] : ['ok', 'normalized: document passed · liveness passed · face_match passed'],
+          ['ok', 'evidence record appended (append-only)'], ['ok', '200 { status: "processed", changed: true }']];
+      },
+      screen: function (fail) {
+        return bar('verify.didit.me') + '<div class="scr"><h4>Checking your details</h4><ul class="checklist">' +
+          '<li><span class="tick ok">✓</span>Document</li><li><span class="tick ok">✓</span>Liveness</li>' +
+          '<li><span class="tick ' + (fail ? 'no">✕' : 'ok">✓') + '</span>Face match</li></ul>' +
+          '<p class="sub">You are being returned to Bluefin Supplier Portal.</p><span class="btn ghost">Continue</span></div>';
+      }
+    },
+    {
+      tab: 'Result',
+      title: 'Your app reads the result and decides',
+      what: 'Your onResult callback runs (and is retried if it throws), or you read the verification at any time. Sentinel reports; your application approves, rejects or asks for a retry with a new link.',
+      code: function (fail) {
+        return "const v = await kyc.getVerification('6f1c…e2');\n// {\n//   externalReference: 'applicant-1001',\n//   status:  'completed',\n//   outcome: '" + (fail ? 'failed' : 'passed') + "',\n//   result: {\n//     checks: [\n//       { check: 'document',   outcome: 'passed' },\n//       { check: 'liveness',   outcome: 'passed' },\n//       { check: 'face_match', outcome: '" + (fail ? "failed', findings: [{ code: 'DIDIT_LOW_FACE_MATCH_SIMILARITY', severity: 'critical' }]" : "passed'") + " },\n//     ],\n//     person: { firstName: 'Jordan', lastName: 'Reyes', documentCountry: 'USA', documentNumberLast4: '6789' },\n//   },\n//   evidenceRecordId: '…',\n// }";
+      },
+      log: function (fail) {
+        return fail
+          ? [['info', 'onResult: applicant-1001 · outcome failed'], ['info', 'your app: offer a retry · createVerification() again']]
+          : [['info', 'onResult: applicant-1001 · outcome passed'], ['info', 'your app: identity step done · next, the authority check']];
+      },
+      screen: function (fail) {
+        return bar('app.example.com/kyc/done') + '<div class="scr"><div class="statusbig"><div class="ring" style="background:var(--' + (fail ? 'fail' : 'pass') + ')">' + (fail ? '!' : '✓') + '</div>' +
+          '<h4>' + (fail ? 'We could not verify you' : 'Identity verified') + '</h4><p class="sub">' +
+          (fail ? 'The selfie did not match the ID photo. You can try again with a new link.' : 'Thanks, Jordan. Next we will confirm you are authorized to enroll Bluefin Hardware Supply LLC.') +
+          '</p></div><span class="btn' + (fail ? '' : ' ghost') + '">' + (fail ? 'Try again' : 'Continue enrollment') + '</span></div>';
+      }
+    }
+  ];
+
+  var cur = 0, fail = false;
+  var tabsEl = document.getElementById('stepTabs');
+  STEPS.forEach(function (s, i) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + s.tab;
+    b.addEventListener('click', function () { go(i); });
+    li.appendChild(b); tabsEl.appendChild(li);
+  });
+  var val = function (v) { return typeof v === 'function' ? v(fail) : v; };
+
+  function render() {
+    var s = STEPS[cur];
+    tabsEl.querySelectorAll('button').forEach(function (b, i) { if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    document.getElementById('screen').innerHTML = s.screen(fail);
+    document.getElementById('stepTitle').textContent = (cur + 1) + '. ' + s.title;
+    document.getElementById('stepWhat').textContent = s.what;
+    document.getElementById('stepCode').innerHTML = highlight(val(s.code));
+    var marks = { ok: '✓', bad: '✕', info: '›' };
+    document.getElementById('stepLog').innerHTML = val(s.log).map(function (l) {
+      return '<li class="' + l[0] + '"><span class="m">' + marks[l[0]] + '</span><span>' + esc(l[1]) + '</span></li>';
+    }).join('');
+    document.getElementById('prev').disabled = cur === 0;
+    var next = document.getElementById('next');
+    next.textContent = cur === STEPS.length - 1 ? 'Start over' : 'Next step';
+  }
+  function go(i) { cur = i; render(); }
+  document.getElementById('prev').addEventListener('click', function () { if (cur > 0) go(cur - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(cur === STEPS.length - 1 ? 0 : cur + 1); });
+  function setPath(f) {
+    fail = f;
+    document.getElementById('pathPass').setAttribute('aria-pressed', String(!f));
+    document.getElementById('pathFail').setAttribute('aria-pressed', String(f));
+    render();
+  }
+  document.getElementById('pathPass').addEventListener('click', function () { setPath(false); });
+  document.getElementById('pathFail').addEventListener('click', function () { setPath(true); });
+  render();
+})();
+</script>
+</body>
+</html>

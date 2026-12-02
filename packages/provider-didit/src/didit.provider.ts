@@ -5,7 +5,7 @@
  * only. Didit is not officially affiliated with, sponsored by, or endorsed by
  * this library, and this library is not affiliated with or endorsed by Didit.
  * Any identity verification provider can be integrated by implementing the
- * IKYC interface from @sentinel/core. Check Didit's own terms, pricing and
+ * IKYC interface from @blueolive/sentinel-core. Check Didit's own terms, pricing and
  * data-protection obligations before using it in production.
  *
  * API reference: https://docs.didit.me (Verification API v3).
@@ -18,7 +18,7 @@ import type {
   KycSession,
   KycWebhookEvent,
   KycWebhookRequest,
-} from '@sentinel/core';
+} from '@blueolive/sentinel-core';
 import { normalizeDecision, normalizeStatus } from './normalize.js';
 
 export interface DiditProviderOptions {

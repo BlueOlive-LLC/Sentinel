@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareBusinessNames, normalizeBusinessName } from '@sentinel/core';
+import { compareBusinessNames, normalizeBusinessName } from '@blueolive/sentinel-core';
 
 describe('business name comparison', () => {
   it('ignores case, punctuation and legal suffixes', () => {

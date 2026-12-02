@@ -23,14 +23,14 @@ getVerification(id) ────────▶ normalized result
 ## 1. Installation
 
 ```bash
-npm install @sentinel/core @sentinel/provider-didit
-npm install @sentinel/store-mysql mysql2   # for MySQL/MariaDB storage
+npm install @blueolive/sentinel-core @blueolive/sentinel-provider-didit
+npm install @blueolive/sentinel-store-mysql mysql2   # for MySQL/MariaDB storage
 ```
 
 Requirements:
 - Node.js 20 or later.
 - The core has no web framework and no database dependency.
-- `@sentinel/core` and `@sentinel/provider-didit` are not published yet. Until they are, use the workspace in this repository.
+- `@blueolive/sentinel-core` and `@blueolive/sentinel-provider-didit` are not published yet. Until they are, use the workspace in this repository.
 
 ## 2. Provider configuration (Didit)
 
@@ -40,7 +40,7 @@ In the Didit console:
 3. Add a **webhook destination** pointing to `https://<your-app>/webhooks/kyc`, subscribed to session **status** events. Note the webhook secret.
 
 ```ts
-import { DiditProvider } from '@sentinel/provider-didit';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
 
 const provider = new DiditProvider({
   apiKey: process.env.DIDIT_API_KEY!,             // server-side only
@@ -59,7 +59,7 @@ Pick one store for sessions and one for evidence. Both are interfaces (`IVerific
 
 **In memory** (tests and prototypes; data is lost on restart):
 ```ts
-import { InMemoryEvidenceStore, InMemoryVerificationSessionStore } from '@sentinel/core';
+import { InMemoryEvidenceStore, InMemoryVerificationSessionStore } from '@blueolive/sentinel-core';
 const sessions = new InMemoryVerificationSessionStore();
 const evidence = new InMemoryEvidenceStore();
 ```
@@ -67,7 +67,7 @@ const evidence = new InMemoryEvidenceStore();
 **MySQL / MariaDB**:
 ```ts
 import mysql from 'mysql2/promise';
-import { migrate, installImmutabilityTriggers, MySqlEvidenceStore, MySqlVerificationSessionStore } from '@sentinel/store-mysql';
+import { migrate, installImmutabilityTriggers, MySqlEvidenceStore, MySqlVerificationSessionStore } from '@blueolive/sentinel-store-mysql';
 
 const pool = mysql.createPool({ uri: process.env.DATABASE_URL });
 await migrate(pool);                        // creates sentinel_* tables if missing; safe on every start
@@ -87,7 +87,7 @@ Use `{ tablePrefix: 'myapp_kyc_' }` to change the table names.
 ## 4. Create the flow
 
 ```ts
-import { KycVerificationFlow } from '@sentinel/core';
+import { KycVerificationFlow } from '@blueolive/sentinel-core';
 
 const kyc = new KycVerificationFlow({
   provider,
@@ -213,11 +213,11 @@ How to read the result:
 | `npm run example:didit-sandbox` | Checks the adapter against the **real Didit sandbox** (needs `DIDIT_API_KEY=sk_test_...` and `DIDIT_WORKFLOW_ID`). `-- --wait` lets you finish the hosted flow and checks the normalized result. |
 | `npm run example` | The participant example: identifiers, name match, identity vs. authority. |
 
-The simulator (`@sentinel/provider-didit/testing`) is built from Didit's public documentation. Passing against it does **not** prove compatibility with the real service; run the sandbox check for that.
+The simulator (`@blueolive/sentinel-provider-didit/testing`) is built from Didit's public documentation. Passing against it does **not** prove compatibility with the real service; run the sandbox check for that.
 
 ## 10. Adding another provider
 
-Implement `IKYC` from `@sentinel/core`:
+Implement `IKYC` from `@blueolive/sentinel-core`:
 
 | Method | What it must do |
 |---|---|

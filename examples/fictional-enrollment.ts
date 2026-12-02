@@ -15,8 +15,8 @@ import {
   normalizeIdentifier,
   type DelegatedAuthority,
   type IdentityVerificationResult,
-} from '@sentinel/core';
-import { dbnaIdentifierProfile } from '@sentinel/profile-dbnalliance';
+} from '@blueolive/sentinel-core';
+import { dbnaIdentifierProfile } from '@blueolive/sentinel-profile-dbnalliance';
 
 const store = new InMemoryEvidenceStore(); // swap for a MySQL or custom IEvidenceStore
 const recorder = new EvidenceRecorder(store);

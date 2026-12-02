@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IdentifierSchemeRegistry, gs1CheckDigitValid, normalizeIdentifier } from '@sentinel/core';
+import { IdentifierSchemeRegistry, gs1CheckDigitValid, normalizeIdentifier } from '@blueolive/sentinel-core';
 
 describe('identifier normalization', () => {
   it('normalizes US:EIN 12-3456789 to 123456789 and keeps the scheme', () => {

@@ -1,0 +1,27 @@
+Sentinel - Participant Verification Library
+Copyright 2026 Blue Olive LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party material
+-------------------------------------------------------------------------------
+
+packages/profile-dbnalliance/src/appendix-a.ts contains the list of business
+identifier schemes from Appendix A of:
+
+  DBNAlliance "Policy for Using Identifiers", Version 1.2.1, March 2024
+  (c) 2024 Digital Business Networks Alliance, Inc.
+  https://dbnalliance.org/wp-content/uploads/2020/07/Policy-for-Using-Identifiers-DBNAlliance.pdf
+
+It is republished with attribution as permitted by section 3.4 of that policy.
+Its inclusion does not suggest that the DBNAlliance sponsors, endorses or
+recommends this library or Blue Olive LLC.
+
+-------------------------------------------------------------------------------
+Trademarks and providers
+-------------------------------------------------------------------------------
+
+Didit is used as an EXAMPLE identity verification provider. Didit is not
+affiliated with, sponsored by or endorsed by this project. Other product and
+company names are trademarks or service marks of their respective owners.

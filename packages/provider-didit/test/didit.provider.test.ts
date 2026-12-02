@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DiditApiError, DiditProvider, normalizeDecision, normalizeStatus } from '@sentinel/provider-didit';
-import { MockDidit } from '@sentinel/provider-didit/testing';
+import { DiditApiError, DiditProvider, normalizeDecision, normalizeStatus } from '@blueolive/sentinel-provider-didit';
+import { MockDidit } from '@blueolive/sentinel-provider-didit/testing';
 
 const NOW = new Date('2026-12-01T12:00:00Z');
 const cfg = { apiKey: 'sk_test_mock', webhookSecret: 'whsec_mock', workflowId: 'wf-0001' };

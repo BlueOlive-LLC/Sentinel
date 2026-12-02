@@ -11,8 +11,10 @@
  * Never use the console login password here. Live keys (sk_live_) are refused
  * unless DIDIT_ALLOW_LIVE=1, because live sessions cost credits.
  */
-import { DiditApiError, DiditProvider } from '@sentinel/provider-didit';
+import { loadDotEnv } from './load-env.js';
+import { DiditApiError, DiditProvider } from '@blueolive/sentinel-provider-didit';
 
+loadDotEnv();
 const { DIDIT_API_KEY: apiKey, DIDIT_WORKFLOW_ID: workflowId, DIDIT_WEBHOOK_SECRET, DIDIT_ALLOW_LIVE } = process.env;
 const wait = process.argv.includes('--wait');
 const cleanup = process.argv.includes('--cleanup');

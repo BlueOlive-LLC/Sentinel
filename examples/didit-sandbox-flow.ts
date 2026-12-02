@@ -10,10 +10,12 @@
  * evidence history, and saves Didit's raw decision JSON (for comparison with
  * the normalization) to the path in DIDIT_RAW_OUT, if set.
  */
+import { loadDotEnv } from './load-env.js';
 import { writeFileSync } from 'node:fs';
-import { InMemoryEvidenceStore, InMemoryVerificationSessionStore, KycVerificationFlow } from '@sentinel/core';
-import { DiditProvider } from '@sentinel/provider-didit';
+import { InMemoryEvidenceStore, InMemoryVerificationSessionStore, KycVerificationFlow } from '@blueolive/sentinel-core';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
 
+loadDotEnv();
 const { DIDIT_API_KEY: apiKey, DIDIT_WORKFLOW_ID: workflowId, DIDIT_RAW_OUT } = process.env;
 if (!apiKey?.startsWith('sk_test_') || !workflowId) {
   console.error('Set DIDIT_API_KEY (sk_test_...) and DIDIT_WORKFLOW_ID (in .env).');

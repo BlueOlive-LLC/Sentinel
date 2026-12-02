@@ -1,8 +1,8 @@
 // Complete KYC lifecycle: KycVerificationFlow + DiditProvider + MockDidit (simulated API).
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemoryEvidenceStore, InMemoryVerificationSessionStore, KycVerificationFlow } from '@sentinel/core';
-import { DiditProvider } from '@sentinel/provider-didit';
-import { MockDidit } from '@sentinel/provider-didit/testing';
+import { InMemoryEvidenceStore, InMemoryVerificationSessionStore, KycVerificationFlow } from '@blueolive/sentinel-core';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
+import { MockDidit } from '@blueolive/sentinel-provider-didit/testing';
 
 const cfg = { apiKey: 'sk_test_mock', webhookSecret: 'whsec_mock', workflowId: 'wf-0001' };
 let mock: MockDidit;

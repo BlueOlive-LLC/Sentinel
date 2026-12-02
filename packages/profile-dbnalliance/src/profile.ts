@@ -14,7 +14,7 @@ import {
   type IdentifierPolicyProfile,
   type IdentifierPolicyResult,
   type IdentifierSchemeRegistry,
-} from '@sentinel/core';
+} from '@blueolive/sentinel-core';
 import { APPENDIX_A_ROWS, type AppendixARow } from './appendix-a.js';
 
 export const DBNA_IDENTIFIER_POLICY = {

@@ -23,6 +23,7 @@
  * Provider:
  *   POST /webhooks/kyc
  */
+import { loadDotEnv } from './load-env.js';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,9 +36,9 @@ import {
   type IKYC,
   type IVerificationSessionStore,
   type VerificationResultEvent,
-} from '@sentinel/core';
-import { DiditProvider } from '@sentinel/provider-didit';
-import { MockDidit } from '@sentinel/provider-didit/testing';
+} from '@blueolive/sentinel-core';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
+import { MockDidit } from '@blueolive/sentinel-provider-didit/testing';
 
 export interface KycServerOptions {
   port?: number;
@@ -214,6 +215,7 @@ export async function startKycServer(options: KycServerOptions): Promise<Running
 
 // --- run directly ---------------------------------------------------------------
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  loadDotEnv(); // only when run directly, never when imported by tests or the demo
   const port = Number(process.env.PORT ?? 4000);
   const env = process.env;
   let provider: IKYC;
@@ -234,7 +236,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let evidence: IEvidenceStore | undefined;
   if (env.SENTINEL_MYSQL_URL) {
     const mysql = (await import('mysql2/promise')).default;
-    const { migrate, MySqlEvidenceStore, MySqlVerificationSessionStore } = await import('@sentinel/store-mysql');
+    const { migrate, MySqlEvidenceStore, MySqlVerificationSessionStore } = await import('@blueolive/sentinel-store-mysql');
     const pool = mysql.createPool({ uri: env.SENTINEL_MYSQL_URL });
     await migrate(pool);
     sessions = new MySqlVerificationSessionStore(pool);

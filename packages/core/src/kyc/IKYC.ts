@@ -48,7 +48,7 @@ export interface KycWebhookEvent {
  * Provider-agnostic identity verification (KYC).
  *
  * Implement this interface to add a provider. The Didit adapter
- * (@sentinel/provider-didit) is the first, example implementation.
+ * (@blueolive/sentinel-provider-didit) is the first, example implementation.
  *
  * Results describe identity only. They never establish delegated authority.
  */

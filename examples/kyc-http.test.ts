@@ -1,7 +1,7 @@
 // End-to-end over real HTTP: example app server + Didit adapter + Didit simulator.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DiditProvider } from '@sentinel/provider-didit';
-import { MockDidit } from '@sentinel/provider-didit/testing';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
+import { MockDidit } from '@blueolive/sentinel-provider-didit/testing';
 import { startKycServer, type RunningKycServer } from './kyc-server.js';
 
 const cfg = { apiKey: 'sk_test_simulator', webhookSecret: 'whsec_simulator', workflowId: 'wf-simulator' };

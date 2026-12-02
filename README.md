@@ -21,7 +21,7 @@ DBNAlliance is the first intended use case. Network-specific rules live in optio
 Match the claimed business name and identifier against the evidence the reviewer examined, and get a dated record back.
 
 ```ts
-import { assessBusinessIdentity, EvidenceRecorder } from '@sentinel/core';
+import { assessBusinessIdentity, EvidenceRecorder } from '@blueolive/sentinel-core';
 
 const result = assessBusinessIdentity({
   participant: { type: 'participant', id: 'participant_bluefin' },
@@ -41,10 +41,10 @@ await new EvidenceRecorder(store).record(result.record);   // dated, append-only
 
 **Identifiers.** Identifiers are normalized with the scheme always preserved (`US:EIN 12-3456789` → `US:EIN 123456789`). Generic validators cover US:EIN, GLN and DUNS, and unknown schemes are kept and flagged rather than guessed.
 
-**DBNAlliance profile.** For DBNAlliance, `@sentinel/profile-dbnalliance` enforces the full Appendix A scheme list and the representation rules of the *DBNAlliance Policy for Using Identifiers v1.2.1 (March 2024)*. See [docs/dbnalliance-identifier-policy.md](docs/dbnalliance-identifier-policy.md).
+**DBNAlliance profile.** For DBNAlliance, `@blueolive/sentinel-profile-dbnalliance` enforces the full Appendix A scheme list and the representation rules of the *DBNAlliance Policy for Using Identifiers v1.2.1 (March 2024)*. See [docs/dbnalliance-identifier-policy.md](docs/dbnalliance-identifier-policy.md).
 
 ```ts
-import { dbnaIdentifierProfile } from '@sentinel/profile-dbnalliance';
+import { dbnaIdentifierProfile } from '@blueolive/sentinel-profile-dbnalliance';
 assessBusinessIdentity({ ...input, identifierPolicy: dbnaIdentifierProfile });
 ```
 
@@ -53,7 +53,7 @@ assessBusinessIdentity({ ...input, identifierPolicy: dbnaIdentifierProfile });
 Record who authorized enrollment, which representative or agent may act, what the authorization covers, and where the evidence is held. Delegated enrollments without evidence are flagged.
 
 ```ts
-import { assessDelegatedAuthority, AuthorityScopes } from '@sentinel/core';
+import { assessDelegatedAuthority, AuthorityScopes } from '@blueolive/sentinel-core';
 
 assessDelegatedAuthority({
   requiredScope: AuthorityScopes.ENROLL_PARTICIPANT,
@@ -110,10 +110,10 @@ const { url } = await kyc.createVerification({ externalReference: 'applicant-100
 
 | Package | Purpose |
 |---|---|
-| `@sentinel/core` | Models and JSON Schema, business identity, identifiers, authority, consent, evidence, the `IKYC` interface and the verification-link flow. No framework, network or database dependency. |
-| `@sentinel/profile-dbnalliance` | Optional DBNAlliance identifier policy profile (Appendix A, v1.2.1). |
-| `@sentinel/provider-didit` | Didit adapter for `IKYC` (example provider), plus a simulator under `/testing`. |
-| `@sentinel/store-mysql` | MySQL/MariaDB storage for evidence records, sessions and webhook de-duplication. |
+| `@blueolive/sentinel-core` | Models and JSON Schema, business identity, identifiers, authority, consent, evidence, the `IKYC` interface and the verification-link flow. No framework, network or database dependency. |
+| `@blueolive/sentinel-profile-dbnalliance` | Optional DBNAlliance identifier policy profile (Appendix A, v1.2.1). |
+| `@blueolive/sentinel-provider-didit` | Didit adapter for `IKYC` (example provider), plus a simulator under `/testing`. |
+| `@blueolive/sentinel-store-mysql` | MySQL/MariaDB storage for evidence records, sessions and webhook de-duplication. |
 
 ## Examples (fictional data)
 
@@ -142,7 +142,7 @@ npm run build
 npm run schemas     # regenerate JSON Schemas after changing models
 ```
 
-Requires Node.js 20+. CI runs typecheck, tests (including MySQL 8) and build on Node 20 and 22.
+Requires Node.js 20+. The CI workflow runs typecheck, tests (including MySQL 8) and build on Node 20 and 22. Locally verified on Node 20.18.3, 20.20.2 and 22.13 with MariaDB 10.4 and MySQL 8.0.40.
 
 ## Status
 

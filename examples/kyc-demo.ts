@@ -7,8 +7,8 @@
  *   npm run example:kyc            (approve)
  *   npm run example:kyc -- decline_face_match
  */
-import { DiditProvider } from '@sentinel/provider-didit';
-import { MockDidit, type MockScenario } from '@sentinel/provider-didit/testing';
+import { DiditProvider } from '@blueolive/sentinel-provider-didit';
+import { MockDidit, type MockScenario } from '@blueolive/sentinel-provider-didit/testing';
 import { startKycServer } from './kyc-server.js';
 
 const scenario = (process.argv[2] ?? 'approve') as MockScenario;

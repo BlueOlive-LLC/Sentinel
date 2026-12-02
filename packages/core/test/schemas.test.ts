@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ConsentRecord, DelegatedAuthority, IdentityVerificationResult } from '@sentinel/core';
+import { ConsentRecord, DelegatedAuthority, IdentityVerificationResult } from '@blueolive/sentinel-core';
 import { publishedSchemas, toJsonSchema } from '../scripts/emit-schemas.js';
 import { authority, consent, passedIdentity } from './fixtures.js';
 

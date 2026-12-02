@@ -1,13 +1,28 @@
 {
-  "name": "@sentinel/provider-didit",
+  "name": "@blueolive/sentinel-provider-didit",
   "version": "0.1.0-alpha.0",
   "description": "Didit adapter for Sentinel's IKYC interface. Didit is an example provider only and is not affiliated with or endorsed by Sentinel.",
   "license": "Apache-2.0",
   "author": "Blue Olive LLC",
+  "keywords": [
+    "kyc",
+    "identity-verification",
+    "didit",
+    "liveness",
+    "face-match",
+    "webhook",
+    "participant-verification"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "import": "./dist/index.js",
@@ -20,9 +35,6 @@
       "types": "./dist/testing/index.d.ts"
     }
   },
-  "files": [
-    "dist"
-  ],
   "engines": {
     "node": ">=20.0.0"
   },
@@ -30,6 +42,7 @@
     "build": "tsup"
   },
   "peerDependencies": {
-    "@sentinel/core": "0.1.0-alpha.0"
-  }
+    "@blueolive/sentinel-core": "0.1.0-alpha.0"
+  },
+  "sideEffects": false
 }

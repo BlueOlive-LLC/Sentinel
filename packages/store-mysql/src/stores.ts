@@ -9,7 +9,7 @@ import {
   type SubjectRef,
   type VerificationRecord,
   type VerificationSession,
-} from '@sentinel/core';
+} from '@blueolive/sentinel-core';
 import { resolvePrefix, tableNames, type MySqlStoreOptions } from './schema.js';
 
 const ER_DUP_ENTRY = 1062;

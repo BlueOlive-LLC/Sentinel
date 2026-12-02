@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DuplicateRecordError, EvidenceRecorder, InMemoryEvidenceStore, currentRecords } from '@sentinel/core';
+import { DuplicateRecordError, EvidenceRecorder, InMemoryEvidenceStore, currentRecords } from '@blueolive/sentinel-core';
 import { passedIdentity } from './fixtures.js';
 
 const person = { type: 'person' as const, id: 'person_jordan_reyes' };

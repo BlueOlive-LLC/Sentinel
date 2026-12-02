@@ -1,6 +1,6 @@
 # DBNAlliance identifier policy profile
 
-`@sentinel/profile-dbnalliance` implements the business identifier rules of:
+`@blueolive/sentinel-profile-dbnalliance` implements the business identifier rules of:
 
 > **DBNAlliance, Policy for Using Identifiers, Version 1.2.1, March 2024**
 > © 2024 Digital Business Networks Alliance, Inc.
@@ -19,7 +19,7 @@ The rules apply **only when a consumer chooses this profile**. Sentinel's core s
 | Format checks (EIN length and prefix, GLN check digit, DUNS length) | Yes | Yes, reported with their generic codes, but **not** counted as policy non-conformance. `checkFormats: false` turns them off. |
 
 ```ts
-import { dbnaIdentifierProfile } from '@sentinel/profile-dbnalliance';
+import { dbnaIdentifierProfile } from '@blueolive/sentinel-profile-dbnalliance';
 
 dbnaIdentifierProfile.evaluate({ scheme: 'us:ein', value: '12-3456789' });
 // { supported: true, conforms: true, valid: true,

@@ -1,6 +1,6 @@
 // Maps Didit v3 decision payloads to Sentinel's provider-neutral result.
 // See the disclaimer in didit.provider.ts: Didit is an example provider only.
-import type { Finding, IdentityCheck, IdentityVerificationResult, KycSessionStatus, Outcome } from '@sentinel/core';
+import type { Finding, IdentityCheck, IdentityVerificationResult, KycSessionStatus, Outcome } from '@blueolive/sentinel-core';
 
 type Json = Record<string, unknown>;
 

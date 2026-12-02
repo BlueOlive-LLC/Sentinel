@@ -72,7 +72,7 @@ Each provider and each storage backend is its own package, so consumers install 
 - `BusinessIdentifier` always keeps the scheme: `{ scheme: 'US:EIN', value: '123456789', raw: '12-3456789' }`.
 - `IdentifierSchemeRegistry` (generic mode) resolves scheme ids and aliases, normalizes, and validates. Unknown schemes stay **supported**: they are preserved (never guessed), not format-checked, and flagged `IDENTIFIER_SCHEME_UNKNOWN`. Consumers can register their own schemes.
 - Built-in generic validators: `US:EIN` (format plus IRS prefix check), `GLN` (GS1 check digit), `DUNS` (format).
-- `IdentifierPolicyProfile` applies a network's rules on top. `@sentinel/profile-dbnalliance` implements the DBNAlliance Policy for Using Identifiers v1.2.1: Appendix A schemes only, case-insensitive scheme ids, alphanumeric-only values and the `scheme::value` form. See [dbnalliance-identifier-policy.md](dbnalliance-identifier-policy.md).
+- `IdentifierPolicyProfile` applies a network's rules on top. `@blueolive/sentinel-profile-dbnalliance` implements the DBNAlliance Policy for Using Identifiers v1.2.1: Appendix A schemes only, case-insensitive scheme ids, alphanumeric-only values and the `scheme::value` form. See [dbnalliance-identifier-policy.md](dbnalliance-identifier-policy.md).
 - `compareBusinessNames` compares a claimed name with the name on an evidence source. It ignores case, punctuation, `&`/`and`, and legal suffixes.
 - `assessBusinessIdentity` combines name comparison, identifier validation (generic or a policy profile) and evidence availability. It returns findings (`NAME_MISMATCH`, `IDENTIFIER_INVALID`, `IDENTIFIER_MISMATCH`, `EVIDENCE_MISSING`, …) and a dated `business_identity` record.
 
@@ -131,26 +131,26 @@ Sessions are mutable and use optimistic locking (`version`). Evidence records ar
 | Core models, JSON Schema, identifiers, authority, evidence | Done, tested |
 | KYC verification URL flow | Done, tested (unit + HTTP end-to-end) |
 | Didit adapter | Done. Validated against the **real Didit sandbox** on 2026-12-01: sessions, decisions, normalization, real signed webhooks through a tunnel, duplicates, tampering, replay after 5 min. |
-| MySQL store | Done, tested on MariaDB 10.4. Not yet tested on MySQL 8. |
+| MySQL store | Done, tested on MariaDB 10.4 and MySQL 8.0.40. |
 | Integration guide + runnable examples | Done |
 | License, contribution guide, CI, npm names | Pending (open decisions) |
 
 ## Phase 1 plan (initial release)
 
 1. **Core**: models, JSON Schema, `IKYC`, identifiers, name comparison, authority and consent assessment, evidence recorder, in-memory store, tests, fictional example.
-2. **`@sentinel/provider-didit`**:
+2. **`@blueolive/sentinel-provider-didit`**:
    - Implements `IKYC` with the Didit v3 API (`x-api-key`, `POST /v3/session/`, `GET /v3/session/{id}/decision/`, `DELETE /v3/session/{id}/delete/`).
    - Checks webhooks with HMAC-SHA256 over the raw body plus an `X-Timestamp` freshness window.
    - Maps Didit statuses to Sentinel statuses.
    - Uses the built-in `fetch`; no framework.
    - Carries the example-provider disclaimer in the adapter source.
    - Tests use recorded fixtures plus an optional sandbox run.
-3. **`@sentinel/store-mysql`**: an `IEvidenceStore` on `mysql2`. It ships a migration SQL file, uses an append-only table, and indexes `(subject_type, subject_id, kind)`.
+3. **`@blueolive/sentinel-store-mysql`**: an `IEvidenceStore` on `mysql2`. It ships a migration SQL file, uses an append-only table, and indexes `(subject_type, subject_id, kind)`.
 4. **Docs**: an integration guide (identity flow, authority flow, webhook handling, storage choice, writing a provider, writing a store), and a provider authoring guide.
 5. **Release prep**: license, contribution guide, CI (test, typecheck, schema drift), versioning.
 
 ## Open decisions
 - License (e.g. Apache-2.0 or MIT).
-- npm scope or package names. `@sentinel/*` is a placeholder.
+- npm scope ownership: the packages are named `@blueolive/sentinel-*`; ownership of the `blueolive` npm scope must be confirmed before publishing.
 - JSON Schema `$id` host. `sentinel.example` is a placeholder.
 - Whether email authenticity (DKIM) ships in v0.1 or as the first extension.

@@ -10,7 +10,7 @@ import {
   type IdentityVerificationResult,
   type KycWebhookRequest,
   type VerificationResultEvent,
-} from '@sentinel/core';
+} from '@blueolive/sentinel-core';
 
 class FakeKyc implements IKYC {
   readonly name = 'fake';

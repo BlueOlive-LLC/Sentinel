@@ -7,7 +7,7 @@ import {
   type IEvidenceStore,
   type IVerificationSessionStore,
   type VerificationSession,
-} from '@sentinel/core';
+} from '@blueolive/sentinel-core';
 import { passedIdentity } from './fixtures.js';
 
 export function evidenceStoreContract(name: string, makeStore: () => Promise<IEvidenceStore>) {

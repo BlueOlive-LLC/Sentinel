@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AuthorityScopes, assessDelegatedAuthority } from '@sentinel/core';
+import { AuthorityScopes, assessDelegatedAuthority } from '@blueolive/sentinel-core';
 import { authority, consent, passedIdentity } from './fixtures.js';
 
 const base = {
